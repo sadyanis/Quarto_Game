@@ -1,0 +1,368 @@
+"use client"
+
+import { useState, useEffect, useCallback } from "react"
+import { useTheme } from "next-themes"
+import GameBoard from "./game-board"
+import PieceSelector from "./piece-selector"
+import GameControls from "./game-controls"
+import ModeSelector from "./mode-selector"
+import { Sun, Moon } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { generateQuartoPieces, checkWinner } from "@/lib/quarto-logic"
+import { motion, AnimatePresence } from "framer-motion"
+import { useColor } from "./color-context"
+
+export type GameMode = "ai" | "local" | "online"
+export type GamePiece = {
+  id: number
+  tall: boolean
+  dark: boolean
+  square: boolean
+  solid: boolean
+  selected: boolean
+}
+export type BoardState = (GamePiece | null)[]
+
+export default function QuartoGame() {
+  const [pieces, setPieces] = useState<GamePiece[]>(generateQuartoPieces())
+  const [board, setBoard] = useState<BoardState>(Array(16).fill(null))
+  const [currentPlayer, setCurrentPlayer] = useState<1 | 2>(1)
+  const [selectedPiece, setSelectedPiece] = useState<GamePiece | null>(null)
+  const [gameMode, setGameMode] = useState<GameMode>("local")
+  const [gameStatus, setGameStatus] = useState<"playing" | "won" | "draw">("playing")
+  const [winningLine, setWinningLine] = useState<number[] | null>(null)
+  const [aiDifficulty, setAiDifficulty] = useState<string>("facile")
+  const { theme, setTheme } = useTheme()
+  const { primaryColor, setPrimaryColor } = useColor()
+
+  // Reset game
+  const resetGame = () => {
+    setPieces(generateQuartoPieces())
+    setBoard(Array(16).fill(null))
+    setCurrentPlayer(1)
+    setSelectedPiece(null)
+    setGameStatus("playing")
+    setWinningLine(null)
+  }
+
+  // Handle piece selection
+  const handleSelectPiece = (piece: GamePiece) => {
+    if (gameStatus !== "playing") return
+
+    // Update pieces to mark the selected one
+    const updatedPieces = pieces.map((p) => (p.id === piece.id ? { ...p, selected: true } : { ...p, selected: false }))
+
+    setPieces(updatedPieces)
+    setSelectedPiece(piece)
+  }
+
+  // Handle piece placement on board
+  const handlePlacePiece = (index: number) => {
+    if (!selectedPiece || board[index] !== null || gameStatus !== "playing") return
+
+    // Place the piece on the board
+    const newBoard = [...board]
+    newBoard[index] = selectedPiece
+
+    // Check for winner
+    const result = checkWinner(newBoard)
+    if (result.hasWinner) {
+      setGameStatus("won")
+      setWinningLine(result.line)
+    } else if (!newBoard.includes(null)) {
+      setGameStatus("draw")
+    }
+
+    setBoard(newBoard)
+
+    // Remove the placed piece from available pieces
+    const updatedPieces = pieces.filter((p) => p.id !== selectedPiece.id)
+    setPieces(updatedPieces)
+
+    // Switch player
+    setCurrentPlayer(currentPlayer === 1 ? 2 : 1)
+    setSelectedPiece(null)
+  }
+
+  // AI strategies based on difficulty
+  const getAiMove = useCallback(() => {
+    // If no piece is selected, select one
+    if (!selectedPiece) {
+      const availablePieces = pieces.filter((p) => !p.selected)
+      if (availablePieces.length === 0) return
+
+      if (aiDifficulty === "facile") {
+        // Easy: Random selection
+        return availablePieces[Math.floor(Math.random() * availablePieces.length)]
+      } else if (aiDifficulty === "moyen") {
+        // Medium: Try to avoid giving winning pieces
+        for (const piece of availablePieces) {
+          let willLose = false
+
+          // Check if this piece would allow player to win in next move
+          for (let i = 0; i < board.length; i++) {
+            if (board[i] !== null) continue
+
+            const testBoard = [...board]
+            testBoard[i] = piece
+
+            if (checkWinner(testBoard).hasWinner) {
+              willLose = true
+              break
+            }
+          }
+
+          if (!willLose) {
+            return piece
+          }
+        }
+
+        // If all pieces could lead to loss, pick random
+        return availablePieces[Math.floor(Math.random() * availablePieces.length)]
+      } else {
+        // Hard: Strategic selection
+        // Try to give pieces that don't enable winning moves
+        // and try to set up future winning positions
+
+        // First, avoid giving pieces that would allow immediate win
+        const safePieces = availablePieces.filter((piece) => {
+          for (let i = 0; i < board.length; i++) {
+            if (board[i] !== null) continue
+
+            const testBoard = [...board]
+            testBoard[i] = piece
+
+            if (checkWinner(testBoard).hasWinner) {
+              return false
+            }
+          }
+          return true
+        })
+
+        if (safePieces.length > 0) {
+          return safePieces[Math.floor(Math.random() * safePieces.length)]
+        }
+
+        // If no safe pieces, pick the one that gives fewest winning options
+        let bestPiece = availablePieces[0]
+        let fewestWinningMoves = 16
+
+        for (const piece of availablePieces) {
+          let winningMoves = 0
+
+          for (let i = 0; i < board.length; i++) {
+            if (board[i] !== null) continue
+
+            const testBoard = [...board]
+            testBoard[i] = piece
+
+            if (checkWinner(testBoard).hasWinner) {
+              winningMoves++
+            }
+          }
+
+          if (winningMoves < fewestWinningMoves) {
+            fewestWinningMoves = winningMoves
+            bestPiece = piece
+          }
+        }
+
+        return bestPiece
+      }
+    }
+    // If piece is selected, place it
+    else {
+      const emptySpots = board.map((cell, index) => (cell === null ? index : -1)).filter((idx) => idx !== -1)
+      if (emptySpots.length === 0) return -1
+
+      if (aiDifficulty === "facile") {
+        // Easy: Random placement
+        return emptySpots[Math.floor(Math.random() * emptySpots.length)]
+      } else if (aiDifficulty === "moyen") {
+        // Medium: Try to win if possible, otherwise random
+        for (const spot of emptySpots) {
+          const testBoard = [...board]
+          testBoard[spot] = selectedPiece
+
+          if (checkWinner(testBoard).hasWinner) {
+            return spot
+          }
+        }
+
+        return emptySpots[Math.floor(Math.random() * emptySpots.length)]
+      } else {
+        // Hard: Try to win, block opponent, or set up future wins
+
+        // First, check for winning move
+        for (const spot of emptySpots) {
+          const testBoard = [...board]
+          testBoard[spot] = selectedPiece
+
+          if (checkWinner(testBoard).hasWinner) {
+            return spot
+          }
+        }
+
+        // Next, look for strategic positions (center and corners first)
+        const strategicSpots = [5, 6, 9, 10] // Center spots
+        const cornerSpots = [0, 3, 12, 15] // Corner spots
+
+        // Try center spots first
+        for (const spot of strategicSpots) {
+          if (emptySpots.includes(spot)) {
+            return spot
+          }
+        }
+
+        // Then try corners
+        for (const spot of cornerSpots) {
+          if (emptySpots.includes(spot)) {
+            return spot
+          }
+        }
+
+        // Otherwise, pick random
+        return emptySpots[Math.floor(Math.random() * emptySpots.length)]
+      }
+    }
+  }, [aiDifficulty, board, pieces, selectedPiece])
+
+  // AI move
+  useEffect(() => {
+    if (gameMode === "ai" && currentPlayer === 2 && gameStatus === "playing") {
+      // Simple timeout to simulate AI "thinking"
+      const aiTimer = setTimeout(
+        () => {
+          if (!selectedPiece) {
+            const aiPiece = getAiMove()
+            if (aiPiece) {
+              handleSelectPiece(aiPiece)
+            }
+          } else {
+            const aiSpot = getAiMove()
+            if (typeof aiSpot === "number" && aiSpot >= 0) {
+              handlePlacePiece(aiSpot)
+            }
+          }
+        },
+        aiDifficulty === "facile" ? 800 : aiDifficulty === "moyen" ? 1200 : 1500,
+      )
+
+      return () => clearTimeout(aiTimer)
+    }
+  }, [currentPlayer, selectedPiece, gameMode, gameStatus, aiDifficulty, getAiMove])
+
+  return (
+    <div className="w-full max-w-4xl">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+        <ModeSelector
+          gameMode={gameMode}
+          setGameMode={setGameMode}
+          resetGame={resetGame}
+          aiDifficulty={aiDifficulty}
+          setAiDifficulty={setAiDifficulty}
+          primaryColor={primaryColor}
+          setPrimaryColor={setPrimaryColor}
+        />
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+          className="rounded-full"
+        >
+          <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+          <Moon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+          <span className="sr-only">Changer de thème</span>
+        </Button>
+      </div>
+
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.3 }}
+        className="grid grid-cols-1 md:grid-cols-3 gap-6"
+      >
+        <motion.div
+          className="md:col-span-2"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.3 }}
+        >
+          <GameBoard
+            board={board}
+            onPlacePiece={handlePlacePiece}
+            winningLine={winningLine}
+            primaryColor={primaryColor}
+          />
+        </motion.div>
+        <div className="flex flex-col">
+          <motion.div
+            className="mb-4 p-4 bg-card rounded-lg shadow-md"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.3 }}
+            style={{ borderLeft: `4px solid ${primaryColor}` }}
+          >
+            <AnimatePresence mode="wait">
+              <motion.h2
+                key={`${gameStatus}-${currentPlayer}`}
+                initial={{ opacity: 0, y: -5 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 5 }}
+                transition={{ duration: 0.2 }}
+                className="text-xl font-semibold mb-2 text-card-foreground"
+              >
+                {gameStatus === "playing"
+                  ? `Tour du Joueur ${currentPlayer}`
+                  : gameStatus === "won"
+                    ? `Le Joueur ${currentPlayer === 1 ? 2 : 1} a Gagné !`
+                    : "Match Nul !"}
+              </motion.h2>
+            </AnimatePresence>
+
+            <AnimatePresence mode="wait">
+              {selectedPiece ? (
+                <motion.p
+                  key="place"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="text-muted-foreground"
+                >
+                  Placez la pièce sélectionnée sur le plateau
+                </motion.p>
+              ) : (
+                <motion.p
+                  key="select"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="text-muted-foreground"
+                >
+                  Sélectionnez une pièce pour votre adversaire
+                </motion.p>
+              )}
+            </AnimatePresence>
+          </motion.div>
+
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
+            <PieceSelector
+              pieces={pieces}
+              selectedPiece={selectedPiece}
+              onSelectPiece={handleSelectPiece}
+              disabled={gameStatus !== "playing"}
+              primaryColor={primaryColor}
+            />
+          </motion.div>
+
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
+            <GameControls onReset={resetGame} gameStatus={gameStatus} primaryColor={primaryColor} />
+          </motion.div>
+        </div>
+      </motion.div>
+    </div>
+  )
+}
+
