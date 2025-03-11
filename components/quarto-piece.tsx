@@ -70,7 +70,7 @@ export default function QuartoPiece({
       />
       {piece.selected && (
         <motion.div
-          className="absolute inset-0 rounded-full"
+          className="absolute  rounded-full"
           initial={{ opacity: 0 }}
           animate={{
             opacity: [0, 0.2, 0],
