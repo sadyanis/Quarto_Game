@@ -93,23 +93,7 @@ export default function GameBoard({ board, onPlacePiece, winningLine, primaryCol
         })}
       </div>
 
-      {/* Winning line overlay */}
-      {winningLine && winningLine.length === 4 && (
-        <svg
-          className="absolute top-0 left-0 w-full h-full pointer-events-none z-10"
-          style={{ strokeWidth: 5, stroke: primaryColor, strokeLinecap: "round" }}
-        >
-          <motion.line
-            initial={{ pathLength: 0, opacity: 0 }}
-            animate={{ pathLength: 1, opacity: 0.8 }}
-            transition={{ duration: 0.8, ease: "easeInOut" }}
-            x1={`${(winningLine[0] % 4) * 25 + 12.5}%`}
-            y1={`${Math.floor(winningLine[0] / 4) * 25 + 12.5}%`}
-            x2={`${(winningLine[3] % 4) * 25 + 12.5}%`}
-            y2={`${Math.floor(winningLine[3] / 4) * 25 + 12.5}%`}
-          />
-        </svg>
-      )}
+  
     </motion.div>
   )
 }
