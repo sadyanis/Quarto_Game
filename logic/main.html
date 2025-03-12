@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quarto</title>
+  </head>
+  <body>
+    <h1>Jeu de Quarto</h1>
+    <p id="status">Sélectionnez une pièce pour l'adversaire.</p>
+
+    <div id="board"></div>
+
+    <h2>Pièces disponibles</h2>
+    <div id="pieces"></div>
+
+    <button onclick="startGame()">Start</button>
+    <button onclick="resetGame()">Réinitialiser</button>
+
+    <label for="pet-select">Choisissez un niveau</label>
+    <select name="level" id="level">
+      Selectionnez le niveau
+      <option for="level" value="1">niveau 1</option>
+      <option for="level" value="2">niveau 2</option>
+      <option for="level" value="3">niveau 3</option>
+      <option for="level" value="4">niveau 4</option>
+    </select>
+
+    <script type="module" src="main.js"></script>
+  </body>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+
+    #board {
+      display: grid;
+      grid-template-columns: repeat(4, 80px);
+      gap: 5px;
+      justify-content: center;
+      margin: 20px auto;
+    }
+
+    .cell {
+      width: 80px;
+      height: 80px;
+      background-color: #ddd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      cursor: pointer;
+      border: 2px solid black;
+    }
+
+    #pieces {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .piece {
+      width: 50px;
+      height: 50px;
+      border: 2px solid black;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .selected {
+      border: 4px solid red;
+    }
+  </style>
+</html>
