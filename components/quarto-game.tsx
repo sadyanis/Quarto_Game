@@ -54,6 +54,9 @@ export default function QuartoGame() {
 
     setPieces(updatedPieces)
     setSelectedPiece(piece)
+    // switch player
+    setCurrentPlayer(currentPlayer === 1 ? 2 : 1)
+
   }
 
   // Handle piece placement on board
