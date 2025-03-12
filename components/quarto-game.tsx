@@ -83,7 +83,7 @@ export default function QuartoGame() {
     setPieces(updatedPieces)
 
     // Switch player
-    setCurrentPlayer(currentPlayer === 1 ? 2 : 1)
+   // setCurrentPlayer(currentPlayer === 1 ? 2 : 1)
     setSelectedPiece(null)
   }
 
