@@ -12,6 +12,7 @@ import { generateQuartoPieces, checkWinner } from "@/lib/quarto-logic";
 import { motion, AnimatePresence } from "framer-motion";
 import { useColor } from "./color-context";
 import { minimax } from "@/algorithms/minimax";
+import { sssStar } from "@/algorithms/sssStar";
 
 export type GameMode = "ai" | "local" | "online";
 export type Levels = "level1" | "level2" | "level3" | "level4";
@@ -133,7 +134,7 @@ export default function QuartoGame() {
         return availablePieces[
           Math.floor(Math.random() * availablePieces.length)
         ];
-      } else {
+      } else if(aiDifficulty =="minimax") {
         let bestPiece = availablePieces[0];
         let bestScore = -Infinity;
         
@@ -155,6 +156,31 @@ export default function QuartoGame() {
           }
         }
         
+        return bestPiece;
+      }
+
+      if (aiDifficulty === "sssStar") {
+        let bestPiece = availablePieces[0];
+        let bestScore = -Infinity;
+  
+        for (const piece of availablePieces) {
+          let worstScore = Infinity;
+  
+          for (let i = 0; i < board.length; i++) {
+            if (board[i] === null) {
+              const testBoard = [...board];
+              testBoard[i] = piece;
+              const score = sssStar(testBoard, 3, false, gameLevel);
+              if (score < worstScore) worstScore = score;
+            }
+          }
+  
+          if (worstScore > bestScore) {
+            bestScore = worstScore;
+            bestPiece = piece;
+          }
+        }
+  
         return bestPiece;
       }
     }
@@ -180,7 +206,7 @@ export default function QuartoGame() {
         }
 
         return emptySpots[Math.floor(Math.random() * emptySpots.length)];
-      } else {
+      } else if (aiDifficulty === "minimax"){
         // Hard: Try to win, block opponent, or set up future wins
 
         // First, check for winning move
@@ -213,6 +239,22 @@ export default function QuartoGame() {
 
         // Otherwise, pick random
         return emptySpots[Math.floor(Math.random() * emptySpots.length)];
+      }
+      if (aiDifficulty === "sssStar") {
+        let bestMove = emptySpots[0];
+        let bestScore = -Infinity;
+  
+        for (const spot of emptySpots) {
+          const testBoard = [...board];
+          testBoard[spot] = selectedPiece;
+          const score = sssStar(testBoard, 3, true, gameLevel);
+          if (score > bestScore) {
+            bestScore = score;
+            bestMove = spot;
+          }
+        }
+  
+        return bestMove;
       }
     }
   }, [aiDifficulty, board, pieces, selectedPiece]);

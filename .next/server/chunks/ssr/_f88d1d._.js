@@ -1089,11 +1089,19 @@ function ModeSelector({ gameLevel, setGameLevel, gameMode, setGameMode, resetGam
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$components$2f$ui$2f$select$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["SelectItem"], {
-                                        value: "difficile",
-                                        children: "Difficile"
+                                        value: "minimax",
+                                        children: "Difficile (Minimax)"
                                     }, void 0, false, {
                                         fileName: "[project]/components/mode-selector.tsx",
                                         lineNumber: 142,
+                                        columnNumber: 15
+                                    }, this),
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$components$2f$ui$2f$select$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["SelectItem"], {
+                                        value: "sss*",
+                                        children: "Difficile (SSS*)"
+                                    }, void 0, false, {
+                                        fileName: "[project]/components/mode-selector.tsx",
+                                        lineNumber: 143,
                                         columnNumber: 15
                                     }, this)
                                 ]
@@ -1118,12 +1126,12 @@ function ModeSelector({ gameLevel, setGameLevel, gameMode, setGameMode, resetGam
                                     placeholder: "Couleur"
                                 }, void 0, false, {
                                     fileName: "[project]/components/mode-selector.tsx",
-                                    lineNumber: 148,
+                                    lineNumber: 149,
                                     columnNumber: 15
                                 }, this)
                             }, void 0, false, {
                                 fileName: "[project]/components/mode-selector.tsx",
-                                lineNumber: 147,
+                                lineNumber: 148,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$components$2f$ui$2f$select$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["SelectContent"], {
@@ -1139,30 +1147,30 @@ function ModeSelector({ gameLevel, setGameLevel, gameMode, setGameMode, resetGam
                                                     }
                                                 }, void 0, false, {
                                                     fileName: "[project]/components/mode-selector.tsx",
-                                                    lineNumber: 154,
+                                                    lineNumber: 155,
                                                     columnNumber: 21
                                                 }, this),
                                                 color.label
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/components/mode-selector.tsx",
-                                            lineNumber: 153,
+                                            lineNumber: 154,
                                             columnNumber: 19
                                         }, this)
                                     }, color.value, false, {
                                         fileName: "[project]/components/mode-selector.tsx",
-                                        lineNumber: 152,
+                                        lineNumber: 153,
                                         columnNumber: 17
                                     }, this))
                             }, void 0, false, {
                                 fileName: "[project]/components/mode-selector.tsx",
-                                lineNumber: 150,
+                                lineNumber: 151,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/components/mode-selector.tsx",
-                        lineNumber: 146,
+                        lineNumber: 147,
                         columnNumber: 11
                     }, this)
                 ]
@@ -1626,7 +1634,7 @@ function QuartoGame() {
                 }
                 // If all pieces could lead to loss, pick random
                 return availablePieces[Math.floor(Math.random() * availablePieces.length)];
-            } else {
+            } else if (aiDifficulty == "minimax") {
                 let bestPiece = availablePieces[0];
                 let bestScore = -Infinity;
                 for (const piece of availablePieces){
@@ -1638,6 +1646,28 @@ function QuartoGame() {
                             ];
                             testBoard[i] = piece;
                             const score = (0, __TURBOPACK__imported__module__$5b$project$5d2f$algorithms$2f$minimax$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["minimax"])(testBoard, 0, false, -Infinity, Infinity, gameLevel);
+                            if (score < worstScore) worstScore = score;
+                        }
+                    }
+                    if (worstScore > bestScore) {
+                        bestScore = worstScore;
+                        bestPiece = piece;
+                    }
+                }
+                return bestPiece;
+            }
+            if (aiDifficulty === "sss-star") {
+                let bestPiece = availablePieces[0];
+                let bestScore = -Infinity;
+                for (const piece of availablePieces){
+                    let worstScore = Infinity;
+                    for(let i = 0; i < board.length; i++){
+                        if (board[i] === null) {
+                            const testBoard = [
+                                ...board
+                            ];
+                            testBoard[i] = piece;
+                            const score = sssStar(testBoard, 3, false, gameLevel);
                             if (score < worstScore) worstScore = score;
                         }
                     }
@@ -1666,7 +1696,7 @@ function QuartoGame() {
                     }
                 }
                 return emptySpots[Math.floor(Math.random() * emptySpots.length)];
-            } else {
+            } else if (aiDifficulty === "minimax") {
                 // Hard: Try to win, block opponent, or set up future wins
                 // First, check for winning move
                 for (const spot of emptySpots){
@@ -1705,6 +1735,22 @@ function QuartoGame() {
                 }
                 // Otherwise, pick random
                 return emptySpots[Math.floor(Math.random() * emptySpots.length)];
+            }
+            if (aiDifficulty === "sss-star") {
+                let bestMove = emptySpots[0];
+                let bestScore = -Infinity;
+                for (const spot of emptySpots){
+                    const testBoard = [
+                        ...board
+                    ];
+                    testBoard[spot] = selectedPiece;
+                    const score = sssStar(testBoard, 3, true, gameLevel);
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestMove = spot;
+                    }
+                }
+                return bestMove;
             }
         }
     }, [
@@ -1758,7 +1804,7 @@ function QuartoGame() {
                         setPrimaryColor: setPrimaryColor
                     }, void 0, false, {
                         fileName: "[project]/components/quarto-game.tsx",
-                        lineNumber: 255,
+                        lineNumber: 296,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$components$2f$ui$2f$button$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Button"], {
@@ -1771,14 +1817,14 @@ function QuartoGame() {
                                 className: "h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0"
                             }, void 0, false, {
                                 fileName: "[project]/components/quarto-game.tsx",
-                                lineNumber: 272,
+                                lineNumber: 313,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$moon$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__Moon$3e$__["Moon"], {
                                 className: "absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100"
                             }, void 0, false, {
                                 fileName: "[project]/components/quarto-game.tsx",
-                                lineNumber: 273,
+                                lineNumber: 314,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -1786,19 +1832,19 @@ function QuartoGame() {
                                 children: "Changer de thème"
                             }, void 0, false, {
                                 fileName: "[project]/components/quarto-game.tsx",
-                                lineNumber: 274,
+                                lineNumber: 315,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/components/quarto-game.tsx",
-                        lineNumber: 266,
+                        lineNumber: 307,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/components/quarto-game.tsx",
-                lineNumber: 254,
+                lineNumber: 295,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$render$2f$components$2f$motion$2f$proxy$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["motion"].div, {
@@ -1831,12 +1877,12 @@ function QuartoGame() {
                             primaryColor: primaryColor
                         }, void 0, false, {
                             fileName: "[project]/components/quarto-game.tsx",
-                            lineNumber: 290,
+                            lineNumber: 331,
                             columnNumber: 11
                         }, this)
                     }, void 0, false, {
                         fileName: "[project]/components/quarto-game.tsx",
-                        lineNumber: 284,
+                        lineNumber: 325,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1879,12 +1925,12 @@ function QuartoGame() {
                                             children: gameStatus === "playing" ? `Tour du Joueur ${currentPlayer}` : gameStatus === "won" ? `Le Joueur ${currentPlayer === 1 ? 2 : 1} a Gagné !` : "Match Nul !"
                                         }, `${gameStatus}-${currentPlayer}`, false, {
                                             fileName: "[project]/components/quarto-game.tsx",
-                                            lineNumber: 306,
+                                            lineNumber: 347,
                                             columnNumber: 15
                                         }, this)
                                     }, void 0, false, {
                                         fileName: "[project]/components/quarto-game.tsx",
-                                        lineNumber: 305,
+                                        lineNumber: 346,
                                         columnNumber: 13
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$components$2f$AnimatePresence$2f$index$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["AnimatePresence"], {
@@ -1906,7 +1952,7 @@ function QuartoGame() {
                                             children: "Placez la pièce sélectionnée sur le plateau"
                                         }, "place", false, {
                                             fileName: "[project]/components/quarto-game.tsx",
-                                            lineNumber: 324,
+                                            lineNumber: 365,
                                             columnNumber: 17
                                         }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$render$2f$components$2f$motion$2f$proxy$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["motion"].p, {
                                             initial: {
@@ -1925,18 +1971,18 @@ function QuartoGame() {
                                             children: "Sélectionnez une pièce pour votre adversaire"
                                         }, "select", false, {
                                             fileName: "[project]/components/quarto-game.tsx",
-                                            lineNumber: 335,
+                                            lineNumber: 376,
                                             columnNumber: 17
                                         }, this)
                                     }, void 0, false, {
                                         fileName: "[project]/components/quarto-game.tsx",
-                                        lineNumber: 322,
+                                        lineNumber: 363,
                                         columnNumber: 13
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/components/quarto-game.tsx",
-                                lineNumber: 298,
+                                lineNumber: 339,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$render$2f$components$2f$motion$2f$proxy$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["motion"].div, {
@@ -1957,12 +2003,12 @@ function QuartoGame() {
                                     primaryColor: primaryColor
                                 }, void 0, false, {
                                     fileName: "[project]/components/quarto-game.tsx",
-                                    lineNumber: 354,
+                                    lineNumber: 395,
                                     columnNumber: 13
                                 }, this)
                             }, void 0, false, {
                                 fileName: "[project]/components/quarto-game.tsx",
-                                lineNumber: 349,
+                                lineNumber: 390,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$render$2f$components$2f$motion$2f$proxy$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["motion"].div, {
@@ -1981,30 +2027,30 @@ function QuartoGame() {
                                     primaryColor: primaryColor
                                 }, void 0, false, {
                                     fileName: "[project]/components/quarto-game.tsx",
-                                    lineNumber: 368,
+                                    lineNumber: 409,
                                     columnNumber: 13
                                 }, this)
                             }, void 0, false, {
                                 fileName: "[project]/components/quarto-game.tsx",
-                                lineNumber: 363,
+                                lineNumber: 404,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/components/quarto-game.tsx",
-                        lineNumber: 297,
+                        lineNumber: 338,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/components/quarto-game.tsx",
-                lineNumber: 278,
+                lineNumber: 319,
                 columnNumber: 7
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/components/quarto-game.tsx",
-        lineNumber: 253,
+        lineNumber: 294,
         columnNumber: 5
     }, this);
 }
