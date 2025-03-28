@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { generateQuartoPieces, checkWinner } from "@/lib/quarto-logic";
 import { motion, AnimatePresence } from "framer-motion";
 import { useColor } from "./color-context";
+import { minimax } from "@/algorithms/minimax";
 
 export type GameMode = "ai" | "local" | "online";
 export type Levels = "level1" | "level2" | "level3" | "level4";
@@ -133,53 +134,27 @@ export default function QuartoGame() {
           Math.floor(Math.random() * availablePieces.length)
         ];
       } else {
-        // Hard: Strategic selection
-        // Try to give pieces that don't enable winning moves
-        // and try to set up future winning positions
-
-        // First, avoid giving pieces that would allow immediate win
-        const safePieces = availablePieces.filter((piece) => {
-          for (let i = 0; i < board.length; i++) {
-            if (board[i] !== null) continue;
-
-            const testBoard = [...board];
-            testBoard[i] = piece;
-
-            if (checkWinner(testBoard, gameLevel).hasWinner) {
-              return false;
-            }
-          }
-          return true;
-        });
-
-        if (safePieces.length > 0) {
-          return safePieces[Math.floor(Math.random() * safePieces.length)];
-        }
-
-        // If no safe pieces, pick the one that gives fewest winning options
         let bestPiece = availablePieces[0];
-        let fewestWinningMoves = 16;
-
+        let bestScore = -Infinity;
+        
         for (const piece of availablePieces) {
-          let winningMoves = 0;
-
+          let worstScore = Infinity;
+  
           for (let i = 0; i < board.length; i++) {
-            if (board[i] !== null) continue;
-
-            const testBoard = [...board];
-            testBoard[i] = piece;
-
-            if (checkWinner(testBoard, gameLevel).hasWinner) {
-              winningMoves++;
+            if (board[i] === null) {
+              const testBoard = [...board];
+              testBoard[i] = piece;
+              const score = minimax(testBoard, 0, false, -Infinity, Infinity, gameLevel);
+              if (score < worstScore) worstScore = score;
             }
           }
-
-          if (winningMoves < fewestWinningMoves) {
-            fewestWinningMoves = winningMoves;
+  
+          if (worstScore > bestScore) {
+            bestScore = worstScore;
             bestPiece = piece;
           }
         }
-
+        
         return bestPiece;
       }
     }
