@@ -65,7 +65,7 @@ export default function QuartoPiece({
         }}
         style={{
           backgroundColor: piece.dark ? primaryColor : piece.solid ? "#f3f4f6" : "transparent",
-          borderColor: piece.dark ? primaryColor : "#94a3b8",
+          borderColor: piece.dark ? "#94a3b8" : "#94a3b8",
         }}
       />
       {piece.selected && (
