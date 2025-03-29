@@ -339,7 +339,7 @@ export default function QuartoGame() {
             onPlacePiece={handlePlacePiece}
             winningLine={winningLine}
             primaryColor={primaryColor}
-            disabled={gameMode === "ai" && currentPlayer === 2} // Nouvelle ligne
+            disabled={gameMode === "ai" && currentPlayer === 2 || !selectedPiece} // Nouvelle ligne
           />
         </motion.div>
         <div className="flex flex-col">
@@ -360,9 +360,9 @@ export default function QuartoGame() {
                 className="text-xl font-semibold mb-2 text-card-foreground"
               >
                 {gameStatus === "playing"
-                  ? `Tour du Joueur ${currentPlayer}`
+                  ? `Tour de ${gameMode === "ai" && currentPlayer === 2 ? "l'ia" : `Joueur ${currentPlayer}`}`
                   : gameStatus === "won"
-                  ? `Le Joueur ${currentPlayer === 1 ? 2 : 1} a Gagné !`
+                  ? `${gameMode === "ai"  && currentPlayer === 1 ? "l'ia" : `Joueur ${currentPlayer === 1 ? 2 : 1}`} a Gagné !`
                   : "Match Nul !"}
               </motion.h2>
             </AnimatePresence>
@@ -375,7 +375,7 @@ export default function QuartoGame() {
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.2 }}
-                  className="text-muted-foreground"
+                  className="text-muted-foreground "
                 >
                   Placez la pièce sélectionnée sur le plateau
                 </motion.p>
@@ -403,7 +403,8 @@ export default function QuartoGame() {
               pieces={pieces}
               selectedPiece={selectedPiece}
               onSelectPiece={handleSelectPiece}
-              disabled={gameStatus !== "playing"}
+              disabled={gameStatus !== "playing" || gameMode === "ai" && currentPlayer === 2}
+
               primaryColor={primaryColor}
             />
           </motion.div>
