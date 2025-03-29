@@ -13,6 +13,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useColor } from "./color-context";
 import { minimax } from "@/algorithms/minimax";
 import { sssStar } from "@/algorithms/sssStar";
+import GameEndAnimation from "./GameEndAnimation"
+
 
 export type GameMode = "ai" | "local" | "online";
 export type Levels = "level1" | "level2" | "level3" | "level4";
@@ -40,6 +42,8 @@ export default function QuartoGame() {
   const { theme, setTheme } = useTheme();
   const { primaryColor, setPrimaryColor } = useColor();
   const [gameLevel, setGameLevel] = useState<Levels>("level1");
+  const [winningAttribute, setWinningAttribute] = useState<string | null>(null)
+
 
   // Reset game
   const resetGame = () => {
@@ -48,7 +52,8 @@ export default function QuartoGame() {
     setCurrentPlayer(1);
     setSelectedPiece(null);
     setGameStatus("playing");
-    setWinningLine(null);
+    setWinningAttribute(null)
+
   };
 
   // Handle piece selection
@@ -422,6 +427,14 @@ export default function QuartoGame() {
           </motion.div>
         </div>
       </motion.div>
+      {gameStatus !== "playing" && (
+        <GameEndAnimation
+          result={gameStatus}
+          winner={ gameMode === "ai" && currentPlayer === 2 ? "IA" : currentPlayer === 1 ? "Joueur 1" : "Joueur 2"}
+          primaryColor={primaryColor}
+          winningAttribute={winningAttribute}
+        />
+      )}
     </div>
   );
 }

@@ -52,13 +52,6 @@ export default function ModeSelector({
     setShowOptions(gameMode === "ai");
   }, [gameMode]);
 
-  const colorOptions = [
-    { value: "#ec4899", label: "Rose" },
-    { value: "#3b82f6", label: "Bleu" },
-    { value: "#10b981", label: "Vert" },
-    { value: "#f59e0b", label: "Orange" },
-    { value: "#8b5cf6", label: "Violet" },
-  ];
 
   return (
     <div className="space-y-4 d-flex">
@@ -108,18 +101,7 @@ export default function ModeSelector({
               </motion.div>
               <span className="hidden sm:inline">En ligne</span>
             </TabsTrigger>
-            {/* nouveau */}
-            <Select value={gameLevel} onValueChange={handleLevelChange}>
-              <SelectTrigger className="w-full sm:w-[180px]">
-                <SelectValue placeholder="Niveaux de jeu" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="level1">Niveau 1</SelectItem>
-                <SelectItem value="level2">Niveau 2</SelectItem>
-                <SelectItem value="level3">Niveau 3</SelectItem>
-                <SelectItem value="level4">Niveau 4</SelectItem>
-              </SelectContent>
-            </Select>
+            
           </TabsList>
         </Tabs>
       </motion.div>
@@ -143,25 +125,19 @@ export default function ModeSelector({
               <SelectItem value="sssStar">Difficile (SSS*)</SelectItem>
             </SelectContent>
           </Select>
+          {/* nouveau */}
+          <Select value={gameLevel} onValueChange={handleLevelChange}>
+              <SelectTrigger className="w-full sm:w-[180px]">
+                <SelectValue placeholder="Niveaux de jeu" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="level1">Niveau 1</SelectItem>
+                <SelectItem value="level2">Niveau 2</SelectItem>
+                <SelectItem value="level3">Niveau 3</SelectItem>
+                <SelectItem value="level4">Niveau 4</SelectItem>
+              </SelectContent>
+            </Select>
 
-          <Select value={primaryColor} onValueChange={setPrimaryColor}>
-            <SelectTrigger className="w-full sm:w-[180px]">
-              <SelectValue placeholder="Couleur" />
-            </SelectTrigger>
-            <SelectContent>
-              {colorOptions.map((color) => (
-                <SelectItem key={color.value} value={color.value}>
-                  <div className="flex items-center">
-                    <div
-                      className="w-4 h-4 rounded-full mr-2"
-                      style={{ backgroundColor: color.value }}
-                    />
-                    {color.label}
-                  </div>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
         </motion.div>
       )}
     </div>
