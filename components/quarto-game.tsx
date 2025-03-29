@@ -53,6 +53,7 @@ export default function QuartoGame() {
 
   // Handle piece selection
   const handleSelectPiece = (piece: GamePiece) => {
+    
     if (gameStatus !== "playing") return;
 
     // Update pieces to mark the selected one
@@ -64,10 +65,14 @@ export default function QuartoGame() {
     setSelectedPiece(piece);
     // switch player
     setCurrentPlayer(currentPlayer === 1 ? 2 : 1);
+    // si le gameMode est ai et que le joueur courant est 2
+   
   };
 
   // Handle piece placement on board
-  const handlePlacePiece = (index: number) => {
+  const handlePlacePiece = (index: number) => {  
+    // Vérifiez que la pièce est sélectionnée et que la case est vide
+
     if (!selectedPiece || board[index] !== null || gameStatus !== "playing")
       return;
 
@@ -334,6 +339,7 @@ export default function QuartoGame() {
             onPlacePiece={handlePlacePiece}
             winningLine={winningLine}
             primaryColor={primaryColor}
+            disabled={gameMode === "ai" && currentPlayer === 2} // Nouvelle ligne
           />
         </motion.div>
         <div className="flex flex-col">
