@@ -65,12 +65,12 @@ export default function QuartoPiece({
         }}
         style={{
           backgroundColor: piece.dark ? primaryColor : piece.solid ? "#f3f4f6" : "transparent",
-          borderColor: piece.dark ? primaryColor : "#94a3b8",
+          borderColor: piece.dark ? "#94a3b8" : "#94a3b8",
         }}
       />
       {piece.selected && (
         <motion.div
-          className="absolute inset-0 rounded-full"
+          className="absolute  rounded-full"
           initial={{ opacity: 0 }}
           animate={{
             opacity: [0, 0.2, 0],

@@ -1,231 +1,268 @@
-"use client"
+"use client";
 
-import { useState, useEffect, useCallback } from "react"
-import { useTheme } from "next-themes"
-import GameBoard from "./game-board"
-import PieceSelector from "./piece-selector"
-import GameControls from "./game-controls"
-import ModeSelector from "./mode-selector"
-import { Sun, Moon } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { generateQuartoPieces, checkWinner } from "@/lib/quarto-logic"
-import { motion, AnimatePresence } from "framer-motion"
-import { useColor } from "./color-context"
+import { useState, useEffect, useCallback } from "react";
+import { useTheme } from "next-themes";
+import GameBoard from "./game-board";
+import PieceSelector from "./piece-selector";
+import GameControls from "./game-controls";
+import ModeSelector from "./mode-selector";
+import { Sun, Moon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { generateQuartoPieces, checkWinner } from "@/lib/quarto-logic";
+import { motion, AnimatePresence } from "framer-motion";
+import { useColor } from "./color-context";
+import { minimax } from "@/algorithms/minimax";
+import { sssStar } from "@/algorithms/sssStar";
 
-export type GameMode = "ai" | "local" | "online"
+export type GameMode = "ai" | "local" | "online";
+export type Levels = "level1" | "level2" | "level3" | "level4";
 export type GamePiece = {
-  id: number
-  tall: boolean
-  dark: boolean
-  square: boolean
-  solid: boolean
-  selected: boolean
-}
-export type BoardState = (GamePiece | null)[]
+  id: number;
+  tall: boolean;
+  dark: boolean;
+  square: boolean;
+  solid: boolean;
+  selected: boolean;
+};
+export type BoardState = (GamePiece | null)[];
 
 export default function QuartoGame() {
-  const [pieces, setPieces] = useState<GamePiece[]>(generateQuartoPieces())
-  const [board, setBoard] = useState<BoardState>(Array(16).fill(null))
-  const [currentPlayer, setCurrentPlayer] = useState<1 | 2>(1)
-  const [selectedPiece, setSelectedPiece] = useState<GamePiece | null>(null)
-  const [gameMode, setGameMode] = useState<GameMode>("local")
-  const [gameStatus, setGameStatus] = useState<"playing" | "won" | "draw">("playing")
-  const [winningLine, setWinningLine] = useState<number[] | null>(null)
-  const [aiDifficulty, setAiDifficulty] = useState<string>("facile")
-  const { theme, setTheme } = useTheme()
-  const { primaryColor, setPrimaryColor } = useColor()
+  const [pieces, setPieces] = useState<GamePiece[]>(generateQuartoPieces());
+  const [board, setBoard] = useState<BoardState>(Array(16).fill(null));
+  const [currentPlayer, setCurrentPlayer] = useState<1 | 2>(1);
+  const [selectedPiece, setSelectedPiece] = useState<GamePiece | null>(null);
+  const [gameMode, setGameMode] = useState<GameMode>("local");
+  const [gameStatus, setGameStatus] = useState<"playing" | "won" | "draw">(
+    "playing"
+  );
+  const [winningLine, setWinningLine] = useState<number[] | null>(null);
+  const [aiDifficulty, setAiDifficulty] = useState<string>("facile");
+  const { theme, setTheme } = useTheme();
+  const { primaryColor, setPrimaryColor } = useColor();
+  const [gameLevel, setGameLevel] = useState<Levels>("level1");
 
   // Reset game
   const resetGame = () => {
-    setPieces(generateQuartoPieces())
-    setBoard(Array(16).fill(null))
-    setCurrentPlayer(1)
-    setSelectedPiece(null)
-    setGameStatus("playing")
-    setWinningLine(null)
-  }
+    setPieces(generateQuartoPieces());
+    setBoard(Array(16).fill(null));
+    setCurrentPlayer(1);
+    setSelectedPiece(null);
+    setGameStatus("playing");
+    setWinningLine(null);
+  };
 
   // Handle piece selection
   const handleSelectPiece = (piece: GamePiece) => {
-    if (gameStatus !== "playing") return
+    
+    if (gameStatus !== "playing") return;
 
     // Update pieces to mark the selected one
-    const updatedPieces = pieces.map((p) => (p.id === piece.id ? { ...p, selected: true } : { ...p, selected: false }))
+    const updatedPieces = pieces.map((p) =>
+      p.id === piece.id ? { ...p, selected: true } : { ...p, selected: false }
+    );
 
-    setPieces(updatedPieces)
-    setSelectedPiece(piece)
-  }
+    setPieces(updatedPieces);
+    setSelectedPiece(piece);
+    // switch player
+    setCurrentPlayer(currentPlayer === 1 ? 2 : 1);
+    // si le gameMode est ai et que le joueur courant est 2
+   
+  };
 
   // Handle piece placement on board
-  const handlePlacePiece = (index: number) => {
-    if (!selectedPiece || board[index] !== null || gameStatus !== "playing") return
+  const handlePlacePiece = (index: number) => {  
+    // Vérifiez que la pièce est sélectionnée et que la case est vide
+
+    if (!selectedPiece || board[index] !== null || gameStatus !== "playing")
+      return;
 
     // Place the piece on the board
-    const newBoard = [...board]
-    newBoard[index] = selectedPiece
+    const newBoard = [...board];
+    newBoard[index] = selectedPiece;
 
     // Check for winner
-    const result = checkWinner(newBoard)
+    const result = checkWinner(newBoard, gameLevel);
     if (result.hasWinner) {
-      setGameStatus("won")
-      setWinningLine(result.line)
+      setGameStatus("won");
+      setWinningLine(result.line);
     } else if (!newBoard.includes(null)) {
-      setGameStatus("draw")
+      setGameStatus("draw");
     }
 
-    setBoard(newBoard)
+    setBoard(newBoard);
 
     // Remove the placed piece from available pieces
-    const updatedPieces = pieces.filter((p) => p.id !== selectedPiece.id)
-    setPieces(updatedPieces)
+    const updatedPieces = pieces.filter((p) => p.id !== selectedPiece.id);
+    setPieces(updatedPieces);
 
     // Switch player
-    setCurrentPlayer(currentPlayer === 1 ? 2 : 1)
-    setSelectedPiece(null)
-  }
+    // setCurrentPlayer(currentPlayer === 1 ? 2 : 1)
+    setSelectedPiece(null);
+  };
 
   // AI strategies based on difficulty
   const getAiMove = useCallback(() => {
     // If no piece is selected, select one
     if (!selectedPiece) {
-      const availablePieces = pieces.filter((p) => !p.selected)
-      if (availablePieces.length === 0) return
+      const availablePieces = pieces.filter((p) => !p.selected);
+      if (availablePieces.length === 0) return;
 
       if (aiDifficulty === "facile") {
         // Easy: Random selection
-        return availablePieces[Math.floor(Math.random() * availablePieces.length)]
+        return availablePieces[
+          Math.floor(Math.random() * availablePieces.length)
+        ];
       } else if (aiDifficulty === "moyen") {
         // Medium: Try to avoid giving winning pieces
         for (const piece of availablePieces) {
-          let willLose = false
+          let willLose = false;
 
           // Check if this piece would allow player to win in next move
           for (let i = 0; i < board.length; i++) {
-            if (board[i] !== null) continue
+            if (board[i] !== null) continue;
 
-            const testBoard = [...board]
-            testBoard[i] = piece
+            const testBoard = [...board];
+            testBoard[i] = piece;
 
-            if (checkWinner(testBoard).hasWinner) {
-              willLose = true
-              break
+            if (checkWinner(testBoard, gameLevel).hasWinner) {
+              willLose = true;
+              break;
             }
           }
 
           if (!willLose) {
-            return piece
+            return piece;
           }
         }
 
         // If all pieces could lead to loss, pick random
-        return availablePieces[Math.floor(Math.random() * availablePieces.length)]
-      } else {
-        // Hard: Strategic selection
-        // Try to give pieces that don't enable winning moves
-        // and try to set up future winning positions
-
-        // First, avoid giving pieces that would allow immediate win
-        const safePieces = availablePieces.filter((piece) => {
-          for (let i = 0; i < board.length; i++) {
-            if (board[i] !== null) continue
-
-            const testBoard = [...board]
-            testBoard[i] = piece
-
-            if (checkWinner(testBoard).hasWinner) {
-              return false
-            }
-          }
-          return true
-        })
-
-        if (safePieces.length > 0) {
-          return safePieces[Math.floor(Math.random() * safePieces.length)]
-        }
-
-        // If no safe pieces, pick the one that gives fewest winning options
-        let bestPiece = availablePieces[0]
-        let fewestWinningMoves = 16
-
+        return availablePieces[
+          Math.floor(Math.random() * availablePieces.length)
+        ];
+      } else if(aiDifficulty =="minimax") {
+        let bestPiece = availablePieces[0];
+        let bestScore = -Infinity;
+        
         for (const piece of availablePieces) {
-          let winningMoves = 0
-
+          let worstScore = Infinity;
+  
           for (let i = 0; i < board.length; i++) {
-            if (board[i] !== null) continue
-
-            const testBoard = [...board]
-            testBoard[i] = piece
-
-            if (checkWinner(testBoard).hasWinner) {
-              winningMoves++
+            if (board[i] === null) {
+              const testBoard = [...board];
+              testBoard[i] = piece;
+              const score = minimax(testBoard, 0, false, -Infinity, Infinity, gameLevel);
+              if (score < worstScore) worstScore = score;
             }
           }
-
-          if (winningMoves < fewestWinningMoves) {
-            fewestWinningMoves = winningMoves
-            bestPiece = piece
+  
+          if (worstScore > bestScore) {
+            bestScore = worstScore;
+            bestPiece = piece;
           }
         }
+        
+        return bestPiece;
+      }
 
-        return bestPiece
+      if (aiDifficulty === "sssStar") {
+        let bestPiece = availablePieces[0];
+        let bestScore = -Infinity;
+  
+        for (const piece of availablePieces) {
+          let worstScore = Infinity;
+  
+          for (let i = 0; i < board.length; i++) {
+            if (board[i] === null) {
+              const testBoard = [...board];
+              testBoard[i] = piece;
+              const score = sssStar(testBoard, 3, false, gameLevel);
+              if (score < worstScore) worstScore = score;
+            }
+          }
+  
+          if (worstScore > bestScore) {
+            bestScore = worstScore;
+            bestPiece = piece;
+          }
+        }
+  
+        return bestPiece;
       }
     }
     // If piece is selected, place it
     else {
-      const emptySpots = board.map((cell, index) => (cell === null ? index : -1)).filter((idx) => idx !== -1)
-      if (emptySpots.length === 0) return -1
+      const emptySpots = board
+        .map((cell, index) => (cell === null ? index : -1))
+        .filter((idx) => idx !== -1);
+      if (emptySpots.length === 0) return -1;
 
       if (aiDifficulty === "facile") {
         // Easy: Random placement
-        return emptySpots[Math.floor(Math.random() * emptySpots.length)]
+        return emptySpots[Math.floor(Math.random() * emptySpots.length)];
       } else if (aiDifficulty === "moyen") {
         // Medium: Try to win if possible, otherwise random
         for (const spot of emptySpots) {
-          const testBoard = [...board]
-          testBoard[spot] = selectedPiece
+          const testBoard = [...board];
+          testBoard[spot] = selectedPiece;
 
-          if (checkWinner(testBoard).hasWinner) {
-            return spot
+          if (checkWinner(testBoard, gameLevel).hasWinner) {
+            return spot;
           }
         }
 
-        return emptySpots[Math.floor(Math.random() * emptySpots.length)]
-      } else {
+        return emptySpots[Math.floor(Math.random() * emptySpots.length)];
+      } else if (aiDifficulty === "minimax"){
         // Hard: Try to win, block opponent, or set up future wins
 
         // First, check for winning move
         for (const spot of emptySpots) {
-          const testBoard = [...board]
-          testBoard[spot] = selectedPiece
+          const testBoard = [...board];
+          testBoard[spot] = selectedPiece;
 
-          if (checkWinner(testBoard).hasWinner) {
-            return spot
+          if (checkWinner(testBoard, gameLevel).hasWinner) {
+            return spot;
           }
         }
 
         // Next, look for strategic positions (center and corners first)
-        const strategicSpots = [5, 6, 9, 10] // Center spots
-        const cornerSpots = [0, 3, 12, 15] // Corner spots
+        const strategicSpots = [5, 6, 9, 10]; // Center spots
+        const cornerSpots = [0, 3, 12, 15]; // Corner spots
 
         // Try center spots first
         for (const spot of strategicSpots) {
           if (emptySpots.includes(spot)) {
-            return spot
+            return spot;
           }
         }
 
         // Then try corners
         for (const spot of cornerSpots) {
           if (emptySpots.includes(spot)) {
-            return spot
+            return spot;
           }
         }
 
         // Otherwise, pick random
-        return emptySpots[Math.floor(Math.random() * emptySpots.length)]
+        return emptySpots[Math.floor(Math.random() * emptySpots.length)];
+      }
+      if (aiDifficulty === "sssStar") {
+        let bestMove = emptySpots[0];
+        let bestScore = -Infinity;
+  
+        for (const spot of emptySpots) {
+          const testBoard = [...board];
+          testBoard[spot] = selectedPiece;
+          const score = sssStar(testBoard, 3, true, gameLevel);
+          if (score > bestScore) {
+            bestScore = score;
+            bestMove = spot;
+          }
+        }
+  
+        return bestMove;
       }
     }
-  }, [aiDifficulty, board, pieces, selectedPiece])
+  }, [aiDifficulty, board, pieces, selectedPiece]);
 
   // AI move
   useEffect(() => {
@@ -234,28 +271,37 @@ export default function QuartoGame() {
       const aiTimer = setTimeout(
         () => {
           if (!selectedPiece) {
-            const aiPiece = getAiMove()
+            const aiPiece = getAiMove();
             if (aiPiece) {
-              handleSelectPiece(aiPiece)
+              handleSelectPiece(aiPiece);
             }
           } else {
-            const aiSpot = getAiMove()
+            const aiSpot = getAiMove();
             if (typeof aiSpot === "number" && aiSpot >= 0) {
-              handlePlacePiece(aiSpot)
+              handlePlacePiece(aiSpot);
             }
           }
         },
-        aiDifficulty === "facile" ? 800 : aiDifficulty === "moyen" ? 1200 : 1500,
-      )
+        aiDifficulty === "facile" ? 800 : aiDifficulty === "moyen" ? 1200 : 1500
+      );
 
-      return () => clearTimeout(aiTimer)
+      return () => clearTimeout(aiTimer);
     }
-  }, [currentPlayer, selectedPiece, gameMode, gameStatus, aiDifficulty, getAiMove])
+  }, [
+    currentPlayer,
+    selectedPiece,
+    gameMode,
+    gameStatus,
+    aiDifficulty,
+    getAiMove,
+  ]);
 
   return (
     <div className="w-full max-w-4xl">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
         <ModeSelector
+          gameLevel={gameLevel}
+          setGameLevel={setGameLevel}
           gameMode={gameMode}
           setGameMode={setGameMode}
           resetGame={resetGame}
@@ -293,6 +339,7 @@ export default function QuartoGame() {
             onPlacePiece={handlePlacePiece}
             winningLine={winningLine}
             primaryColor={primaryColor}
+            disabled={gameMode === "ai" && currentPlayer === 2 || !selectedPiece} // Nouvelle ligne
           />
         </motion.div>
         <div className="flex flex-col">
@@ -313,10 +360,10 @@ export default function QuartoGame() {
                 className="text-xl font-semibold mb-2 text-card-foreground"
               >
                 {gameStatus === "playing"
-                  ? `Tour du Joueur ${currentPlayer}`
+                  ? `Tour de ${gameMode === "ai" && currentPlayer === 2 ? "l'ia" : `Joueur ${currentPlayer}`}`
                   : gameStatus === "won"
-                    ? `Le Joueur ${currentPlayer === 1 ? 2 : 1} a Gagné !`
-                    : "Match Nul !"}
+                  ? `${gameMode === "ai"  && currentPlayer === 1 ? "l'ia" : `Joueur ${currentPlayer === 1 ? 2 : 1}`} a Gagné !`
+                  : "Match Nul !"}
               </motion.h2>
             </AnimatePresence>
 
@@ -328,7 +375,7 @@ export default function QuartoGame() {
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.2 }}
-                  className="text-muted-foreground"
+                  className="text-muted-foreground "
                 >
                   Placez la pièce sélectionnée sur le plateau
                 </motion.p>
@@ -347,22 +394,34 @@ export default function QuartoGame() {
             </AnimatePresence>
           </motion.div>
 
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.3 }}
+          >
             <PieceSelector
               pieces={pieces}
               selectedPiece={selectedPiece}
               onSelectPiece={handleSelectPiece}
-              disabled={gameStatus !== "playing"}
+              disabled={gameStatus !== "playing" || gameMode === "ai" && currentPlayer === 2}
+
               primaryColor={primaryColor}
             />
           </motion.div>
 
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
-            <GameControls onReset={resetGame} gameStatus={gameStatus} primaryColor={primaryColor} />
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.3 }}
+          >
+            <GameControls
+              onReset={resetGame}
+              gameStatus={gameStatus}
+              primaryColor={primaryColor}
+            />
           </motion.div>
         </div>
       </motion.div>
     </div>
-  )
+  );
 }
-
