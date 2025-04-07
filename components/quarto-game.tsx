@@ -12,6 +12,8 @@ import { generateQuartoPieces, checkWinner } from "@/lib/quarto-logic";
 import { motion, AnimatePresence } from "framer-motion";
 import { useColor } from "./color-context";
 import { alphaBeta } from "@/algorithms/alphaBeta";
+import { minimax } from "@/algorithms/minimax";
+import { negamax } from "@/algorithms/negamax";
 import { sssStar } from "@/algorithms/sssStar";
 
 export type GameMode = "ai" | "local" | "online";
@@ -167,6 +169,52 @@ export default function QuartoGame() {
         }
 
         return bestPiece;
+      } else if (aiDifficulty == "minimax") {
+        let bestPiece = availablePieces[0];
+        let bestScore = -Infinity;
+
+        for (const piece of availablePieces) {
+          let worstScore = Infinity;
+
+          for (let i = 0; i < board.length; i++) {
+            if (board[i] === null) {
+              const testBoard = [...board];
+              testBoard[i] = piece;
+              const score = minimax(testBoard, 0, false, gameLevel);
+              if (score < worstScore) worstScore = score;
+            }
+          }
+
+          if (worstScore > bestScore) {
+            bestScore = worstScore;
+            bestPiece = piece;
+          }
+        }
+
+        return bestPiece;
+      } else if (aiDifficulty == "negamax") {
+        let bestPiece = availablePieces[0];
+        let bestScore = -Infinity;
+
+        for (const piece of availablePieces) {
+          let worstScore = Infinity;
+
+          for (let i = 0; i < board.length; i++) {
+            if (board[i] === null) {
+              const testBoard = [...board];
+              testBoard[i] = piece;
+              const score = negamax(testBoard, 0, 1, gameLevel); //appeller negamax pour joueur min
+              if (score < worstScore) worstScore = score;
+            }
+          }
+
+          if (worstScore > bestScore) {
+            bestScore = worstScore;
+            bestPiece = piece;
+          }
+        }
+
+        return bestPiece;
       }
 
       if (aiDifficulty === "sssStar") {
@@ -217,6 +265,40 @@ export default function QuartoGame() {
 
         return emptySpots[Math.floor(Math.random() * emptySpots.length)];
       } else if (aiDifficulty === "alphaBeta") {
+        // Hard: Try to win, block opponent, or set up future wins
+
+        // First, check for winning move
+        for (const spot of emptySpots) {
+          const testBoard = [...board];
+          testBoard[spot] = selectedPiece;
+
+          if (checkWinner(testBoard, gameLevel).hasWinner) {
+            return spot;
+          }
+        }
+
+        // Next, look for strategic positions (center and corners first)
+        const strategicSpots = [5, 6, 9, 10]; // Center spots
+        const cornerSpots = [0, 3, 12, 15]; // Corner spots
+
+        // Try center spots first
+        for (const spot of strategicSpots) {
+          if (emptySpots.includes(spot)) {
+            return spot;
+          }
+        }
+
+        // Then try corners
+        for (const spot of cornerSpots) {
+          if (emptySpots.includes(spot)) {
+            return spot;
+          }
+        }
+
+        // Otherwise, pick random
+        return emptySpots[Math.floor(Math.random() * emptySpots.length)];
+        // ON GARDE LA MEME LOGIQUE QUE ALPHA BETA POUR L'INSTANT
+      } else if (aiDifficulty === "minimax" || aiDifficulty === "negamax") {
         // Hard: Try to win, block opponent, or set up future wins
 
         // First, check for winning move
