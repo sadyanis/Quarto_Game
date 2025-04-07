@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { generateQuartoPieces, checkWinner } from "@/lib/quarto-logic";
 import { motion, AnimatePresence } from "framer-motion";
 import { useColor } from "./color-context";
-import { minimax } from "@/algorithms/minimax";
+import { alphaBeta } from "@/algorithms/alphaBeta";
 import { sssStar } from "@/algorithms/sssStar";
 
 export type GameMode = "ai" | "local" | "online";
@@ -53,7 +53,6 @@ export default function QuartoGame() {
 
   // Handle piece selection
   const handleSelectPiece = (piece: GamePiece) => {
-    
     if (gameStatus !== "playing") return;
 
     // Update pieces to mark the selected one
@@ -66,11 +65,10 @@ export default function QuartoGame() {
     // switch player
     setCurrentPlayer(currentPlayer === 1 ? 2 : 1);
     // si le gameMode est ai et que le joueur courant est 2
-   
   };
 
   // Handle piece placement on board
-  const handlePlacePiece = (index: number) => {  
+  const handlePlacePiece = (index: number) => {
     // Vérifiez que la pièce est sélectionnée et que la case est vide
 
     if (!selectedPiece || board[index] !== null || gameStatus !== "playing")
@@ -139,38 +137,45 @@ export default function QuartoGame() {
         return availablePieces[
           Math.floor(Math.random() * availablePieces.length)
         ];
-      } else if(aiDifficulty =="minimax") {
+      } else if (aiDifficulty == "alphaBeta") {
         let bestPiece = availablePieces[0];
         let bestScore = -Infinity;
-        
+
         for (const piece of availablePieces) {
           let worstScore = Infinity;
-  
+
           for (let i = 0; i < board.length; i++) {
             if (board[i] === null) {
               const testBoard = [...board];
               testBoard[i] = piece;
-              const score = minimax(testBoard, 0, false, -Infinity, Infinity, gameLevel);
+              const score = alphaBeta(
+                testBoard,
+                0,
+                false,
+                -Infinity,
+                Infinity,
+                gameLevel
+              );
               if (score < worstScore) worstScore = score;
             }
           }
-  
+
           if (worstScore > bestScore) {
             bestScore = worstScore;
             bestPiece = piece;
           }
         }
-        
+
         return bestPiece;
       }
 
       if (aiDifficulty === "sssStar") {
         let bestPiece = availablePieces[0];
         let bestScore = -Infinity;
-  
+
         for (const piece of availablePieces) {
           let worstScore = Infinity;
-  
+
           for (let i = 0; i < board.length; i++) {
             if (board[i] === null) {
               const testBoard = [...board];
@@ -179,13 +184,13 @@ export default function QuartoGame() {
               if (score < worstScore) worstScore = score;
             }
           }
-  
+
           if (worstScore > bestScore) {
             bestScore = worstScore;
             bestPiece = piece;
           }
         }
-  
+
         return bestPiece;
       }
     }
@@ -211,7 +216,7 @@ export default function QuartoGame() {
         }
 
         return emptySpots[Math.floor(Math.random() * emptySpots.length)];
-      } else if (aiDifficulty === "minimax"){
+      } else if (aiDifficulty === "alphaBeta") {
         // Hard: Try to win, block opponent, or set up future wins
 
         // First, check for winning move
@@ -248,7 +253,7 @@ export default function QuartoGame() {
       if (aiDifficulty === "sssStar") {
         let bestMove = emptySpots[0];
         let bestScore = -Infinity;
-  
+
         for (const spot of emptySpots) {
           const testBoard = [...board];
           testBoard[spot] = selectedPiece;
@@ -258,7 +263,7 @@ export default function QuartoGame() {
             bestMove = spot;
           }
         }
-  
+
         return bestMove;
       }
     }
@@ -339,7 +344,9 @@ export default function QuartoGame() {
             onPlacePiece={handlePlacePiece}
             winningLine={winningLine}
             primaryColor={primaryColor}
-            disabled={gameMode === "ai" && currentPlayer === 2 || !selectedPiece} // Nouvelle ligne
+            disabled={
+              (gameMode === "ai" && currentPlayer === 2) || !selectedPiece
+            } // Nouvelle ligne
           />
         </motion.div>
         <div className="flex flex-col">
@@ -360,9 +367,17 @@ export default function QuartoGame() {
                 className="text-xl font-semibold mb-2 text-card-foreground"
               >
                 {gameStatus === "playing"
-                  ? `Tour de ${gameMode === "ai" && currentPlayer === 2 ? "l'ia" : `Joueur ${currentPlayer}`}`
+                  ? `Tour de ${
+                      gameMode === "ai" && currentPlayer === 2
+                        ? "l'ia"
+                        : `Joueur ${currentPlayer}`
+                    }`
                   : gameStatus === "won"
-                  ? `${gameMode === "ai"  && currentPlayer === 1 ? "l'ia" : `Joueur ${currentPlayer === 1 ? 2 : 1}`} a Gagné !`
+                  ? `${
+                      gameMode === "ai" && currentPlayer === 1
+                        ? "l'ia"
+                        : `Joueur ${currentPlayer === 1 ? 2 : 1}`
+                    } a Gagné !`
                   : "Match Nul !"}
               </motion.h2>
             </AnimatePresence>
@@ -403,8 +418,10 @@ export default function QuartoGame() {
               pieces={pieces}
               selectedPiece={selectedPiece}
               onSelectPiece={handleSelectPiece}
-              disabled={gameStatus !== "playing" || gameMode === "ai" && currentPlayer === 2}
-
+              disabled={
+                gameStatus !== "playing" ||
+                (gameMode === "ai" && currentPlayer === 2)
+              }
               primaryColor={primaryColor}
             />
           </motion.div>
