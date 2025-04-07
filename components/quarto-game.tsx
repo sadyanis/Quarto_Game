@@ -444,30 +444,36 @@ export default function QuartoGame() {
             transition={{ duration: 0.3 }}
             style={{ borderLeft: `4px solid ${primaryColor}` }}
           >
-            <AnimatePresence mode="wait">
-              <motion.h2
-                key={`${gameStatus}-${currentPlayer}`}
-                initial={{ opacity: 0, y: -5 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 5 }}
-                transition={{ duration: 0.2 }}
-                className="text-xl font-semibold mb-2 text-card-foreground"
-              >
-                {gameStatus === "playing"
-                  ? `Tour de ${
-                      gameMode === "ai" && currentPlayer === 2
-                        ? "l'ia"
-                        : `Joueur ${currentPlayer}`
-                    }`
-                  : gameStatus === "won"
-                  ? `${
-                      gameMode === "ai" && currentPlayer === 1
-                        ? "l'ia"
-                        : `Joueur ${currentPlayer === 1 ? 2 : 1}`
-                    } a Gagné !`
-                  : "Match Nul !"}
-              </motion.h2>
-            </AnimatePresence>
+          <AnimatePresence mode="wait">
+            <motion.h2
+              key={`${gameStatus}-${currentPlayer}`}
+              initial={{ opacity: 0, y: -5 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 5 }}
+              transition={{ duration: 0.2 }}
+              className="text-xl font-semibold mb-2 text-card-foreground"
+            >
+              {gameStatus === "playing" ? (
+                `Tour de ${
+                  gameMode === "ai" && currentPlayer === 2
+                    ? "l'IA"
+                    : gameMode === "ai" && currentPlayer === 1
+                    ? "Joueur"
+                    : `Joueur ${currentPlayer}`
+                }`
+              ) : gameStatus === "won" ? (
+                `${
+                  gameMode === "ai" && currentPlayer === 1
+                    ? "l'IA"
+                    : gameMode === "ai" && currentPlayer === 2
+                    ? "Joueur"
+                    : `Joueur ${currentPlayer === 1 ? 1 : 2}`
+                } a Gagné !`
+              ) : (
+                "Match Nul !"
+              )}
+            </motion.h2>
+          </AnimatePresence>
 
             <AnimatePresence mode="wait">
               {selectedPiece ? (
@@ -529,9 +535,8 @@ export default function QuartoGame() {
       {gameStatus !== "playing" && (
         <GameEndAnimation
           result={gameStatus}
-          winner={ gameMode === "ai" && currentPlayer === 2 ? "IA" : currentPlayer === 1 ? "Joueur 1" : "Joueur 2"}
+          winner={gameMode === "ai" && currentPlayer === 2 ? "IA" : gameMode === "ai" && currentPlayer === 1 ? "Joueur" : `Joueur ${currentPlayer}`}         
           primaryColor={primaryColor}
-          winningAttribute={winningAttribute}
         />
       )}
     </div>
