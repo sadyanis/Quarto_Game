@@ -8,13 +8,22 @@ import { Menu, X, Sun, Moon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useTheme } from "next-themes"
 import { useColor } from "./color-context"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
 export default function Header() {
   const [isOpen, setIsOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const pathname = usePathname()
   const { theme, setTheme } = useTheme()
-  const { primaryColor } = useColor()
+  const { primaryColor, setPrimaryColor } = useColor()
+
+  const colorOptions = [
+    { value: "#ec4899", label: "Rose" },
+    { value: "#3b82f6", label: "Bleu" },
+    { value: "#10b981", label: "Vert" },
+    { value: "#f59e0b", label: "Orange" },
+    { value: "#8b5cf6", label: "Violet" },
+  ]
 
   useEffect(() => {
     const handleScroll = () => {
@@ -104,6 +113,22 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <Select value={primaryColor} onValueChange={setPrimaryColor}>
+            <SelectTrigger className="w-[130px] h-9">
+              <SelectValue placeholder="Couleur" />
+            </SelectTrigger>
+            <SelectContent>
+              {colorOptions.map((color) => (
+                <SelectItem key={color.value} value={color.value}>
+                  <div className="flex items-center">
+                    <div className="w-4 h-4 rounded-full mr-2" style={{ backgroundColor: color.value }} />
+                    {color.label}
+                  </div>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
           <Button
             variant="ghost"
             size="icon"

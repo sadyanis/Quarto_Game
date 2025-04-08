@@ -17,17 +17,22 @@ export default function CatWhiskers() {
 
   // Calculate angle based on mouse position relative to center of screen
   const calculateAngle = () => {
+    if (typeof window === "undefined") {
+      // Retourne une valeur par défaut si window n'est pas défini
+      return { x: 0, y: 0 }
+    }
+  
     const centerX = window.innerWidth / 2
     const centerY = window.innerHeight / 2
-
+  
     const dx = mousePosition.x - centerX
     const dy = mousePosition.y - centerY
-
+  
     // Limit the rotation to a reasonable range
     const maxRotation = 15
     const xPercent = Math.min(Math.max(dx / centerX, -1), 1)
     const yPercent = Math.min(Math.max(dy / centerY, -1), 1)
-
+  
     return {
       x: xPercent * maxRotation,
       y: yPercent * maxRotation,
