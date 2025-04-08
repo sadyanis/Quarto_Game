@@ -13,6 +13,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useColor } from "./color-context";
 import { minimax } from "@/algorithms/minimax";
 import { sssStar } from "@/algorithms/sssStar";
+import { negAlphaBeta } from "@/algorithms/negAlphaBeta";
 
 export type GameMode = "ai" | "local" | "online";
 export type Levels = "level1" | "level2" | "level3" | "level4";
@@ -142,25 +143,25 @@ export default function QuartoGame() {
       } else if(aiDifficulty =="minimax") {
         let bestPiece = availablePieces[0];
         let bestScore = -Infinity;
-        
+
         for (const piece of availablePieces) {
           let worstScore = Infinity;
-  
+
           for (let i = 0; i < board.length; i++) {
             if (board[i] === null) {
               const testBoard = [...board];
               testBoard[i] = piece;
-              const score = minimax(testBoard, 0, false, -Infinity, Infinity, gameLevel);
+              const score = minimax(testBoard, 0, false, gameLevel);
               if (score < worstScore) worstScore = score;
             }
           }
-  
+
           if (worstScore > bestScore) {
             bestScore = worstScore;
             bestPiece = piece;
           }
         }
-        
+
         return bestPiece;
       }
 
@@ -186,6 +187,29 @@ export default function QuartoGame() {
           }
         }
   
+        return bestPiece;
+      }else if (aiDifficulty === "negAlphaBeta") {
+        let bestPiece = availablePieces[0];
+        let bestScore = -Infinity;
+        
+        for (const piece of availablePieces) {
+          let worstScore = Infinity;
+  
+          for (let i = 0; i < board.length; i++) {
+            if (board[i] === null) {
+              const testBoard = [...board];
+              testBoard[i] = piece;
+              const score = negAlphaBeta(testBoard, 3, availablePieces, -Infinity, Infinity, gameLevel);
+              if (score < worstScore) worstScore = score;
+            }
+          }
+  
+          if (worstScore > bestScore) {
+            bestScore = worstScore;
+            bestPiece = piece;
+          }
+        }
+        
         return bestPiece;
       }
     }
@@ -260,7 +284,24 @@ export default function QuartoGame() {
         }
   
         return bestMove;
-      }
+      } else if (aiDifficulty === "negAlphaBeta" ){
+        const availablePieces = pieces.filter((p) => !p.selected);
+        let bestMove = emptySpots[0];
+        let bestScore = -Infinity;
+  
+        for (const spot of emptySpots) {
+          const testBoard = [...board];
+          testBoard[spot] = selectedPiece;
+          const score = negAlphaBeta(testBoard, 4, availablePieces,-Infinity, Infinity ,gameLevel);
+          if (score > bestScore) {
+            bestScore = score;
+            bestMove = spot;
+          }
+        }
+  
+        return bestMove;
+      } // Dans getAiMove
+      
     }
   }, [aiDifficulty, board, pieces, selectedPiece]);
 
@@ -282,7 +323,7 @@ export default function QuartoGame() {
             }
           }
         },
-        aiDifficulty === "facile" ? 800 : aiDifficulty === "moyen" ? 1200 : 1500
+         aiDifficulty === "facile" ? 800 : aiDifficulty === "moyen" ? 1200 : 1500
       );
 
       return () => clearTimeout(aiTimer);

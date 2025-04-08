@@ -141,6 +141,7 @@ export default function ModeSelector({
               <SelectItem value="moyen">Moyen</SelectItem>
               <SelectItem value="minimax">Difficile (Minimax)</SelectItem>
               <SelectItem value="sssStar">Difficile (SSS*)</SelectItem>
+              <SelectItem value="negAlphaBeta">Difficile (negAlphaBeta)</SelectItem>
             </SelectContent>
           </Select>
 
