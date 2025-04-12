@@ -13,7 +13,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useColor } from "./color-context";
 import { alphaBeta } from "@/algorithms/alphaBeta";
 import { minimax } from "@/algorithms/minimax";
-import { negamax } from "@/algorithms/negamax";
+import { negamax, approfIteratifNegamax } from "@/algorithms/negamax";
 import { sssStar } from "@/algorithms/sssStar";
 import { negAlphaBeta } from "@/algorithms/negAlphaBeta";
 import GameEndAnimation from "./GameEndAnimation"
@@ -108,6 +108,7 @@ export default function QuartoGame() {
 
   // AI strategies based on difficulty
   const getAiMove = useCallback(() => {
+    let selectedbpiece;
     // If no piece is selected, select one
     if (!selectedPiece) {
       const availablePieces = pieces.filter((p) => !p.selected);
@@ -209,7 +210,7 @@ export default function QuartoGame() {
             if (board[i] === null) {
               const testBoard = [...board];
               testBoard[i] = piece;
-              const score = negamax(testBoard, 0, 1, gameLevel); //appeller negamax pour joueur min
+              const score = negamax(testBoard, 0, 1, gameLevel, 3); //appeller negamax pour joueur min
               if (score < worstScore) worstScore = score;
             }
           }
@@ -217,6 +218,136 @@ export default function QuartoGame() {
           if (worstScore > bestScore) {
             bestScore = worstScore;
             bestPiece = piece;
+          }
+        }
+
+        return bestPiece;
+      }
+      // Approfondissement iteratif AlphaBeta
+      else if (aiDifficulty == "appr_itera_alphaBeta") {
+        //Optimisation: definir la profondeur en fonction du nombre de coups jouer
+        let maxDepth = 5;
+
+        if (board.filter((cell) => cell !== null).length < 3) maxDepth = 3; // ici on passe a profondeur 5
+        let bestPiece = availablePieces[0];
+        let bestScore = -Infinity;
+        console.log("Max Depth: ", maxDepth);
+        for (const piece of availablePieces) {
+          let worstScore = Infinity;
+
+          for (let i = 0; i < board.length; i++) {
+            if (board[i] === null) {
+              const testBoard = [...board];
+              testBoard[i] = piece;
+              var approAlphaBeta = approfIteratifAlphaBeta(
+                testBoard,
+                1,
+                maxDepth, // par defaut 5, mais au debut 3 suffisent
+                gameLevel,
+                3000 //pour 3 secondes
+              ); //appeller negamax pour joueur min
+              let { score } = approAlphaBeta;
+              var { bpiece } = approAlphaBeta;
+              //mettre a jour le pire score
+              if (score < worstScore) {
+                worstScore = score;
+                selectedbpiece = bpiece;
+              }
+            }
+          }
+
+          if (worstScore > bestScore) {
+            bestScore = worstScore;
+            bestPiece =
+              selectedbpiece !== undefined && selectedbpiece !== null
+                ? availablePieces[selectedbpiece]
+                : piece;
+          }
+        }
+
+        return bestPiece;
+      }
+      // Approfondissement iteratif Negamax
+      else if (aiDifficulty == "appr_itera_negamax") {
+        //Optimisation: definir la profondeur en fonction du nombre de coups jouer
+        let maxDepth = 5;
+
+        if (board.filter((cell) => cell !== null).length < 3) maxDepth = 3; // ici on passe a profondeur 5
+        let bestPiece = availablePieces[0];
+        let bestScore = -Infinity;
+        console.log("Max Depth: ", maxDepth);
+        for (const piece of availablePieces) {
+          let worstScore = Infinity;
+
+          for (let i = 0; i < board.length; i++) {
+            if (board[i] === null) {
+              const testBoard = [...board];
+              testBoard[i] = piece;
+              var approNegamax = approfIteratifNegamax(
+                testBoard,
+                1,
+                maxDepth, // par defaut 5, mais au debut 3 suffisent
+                gameLevel,
+                3000 //pour 3 secondes
+              ); //appeller negamax pour joueur min
+              let { score } = approNegamax;
+              var { bpiece } = approNegamax;
+              //mettre a jour le pire score
+              if (score < worstScore) {
+                worstScore = score;
+                selectedbpiece = bpiece;
+              }
+            }
+          }
+
+          if (worstScore > bestScore) {
+            bestScore = worstScore;
+            bestPiece =
+              selectedbpiece !== undefined && selectedbpiece !== null
+                ? availablePieces[selectedbpiece]
+                : piece;
+          }
+        }
+
+        return bestPiece;
+      } else if (aiDifficulty == "appr_itera_minimax") {
+        //Optimisation: definir la profondeur en fonction du nombre de coups jouer
+        let maxDepth = 5;
+
+        if (board.filter((cell) => cell !== null).length < 3) maxDepth = 3; // ici on passe a profondeur 5
+        let bestPiece = availablePieces[0];
+        let bestScore = -Infinity;
+        console.log("Max Depth: ", maxDepth);
+        for (const piece of availablePieces) {
+          let worstScore = Infinity;
+
+          for (let i = 0; i < board.length; i++) {
+            if (board[i] === null) {
+              const testBoard = [...board];
+              testBoard[i] = piece;
+              var approMiniMax = approfIteratifMinimax(
+                testBoard,
+                1,
+                maxDepth, // par defaut 5, mais au debut 3 suffisent
+                gameLevel,
+                3000 //pour 3 secondes
+              ); //appeller MiniMax pour joueur min
+              let { score } = approMiniMax;
+              var { bpiece } = approMiniMax;
+              //mettre a jour le pire score
+              if (score < worstScore) {
+                worstScore = score;
+                selectedbpiece = bpiece;
+              }
+            }
+          }
+
+          if (worstScore > bestScore) {
+            bestScore = worstScore;
+            bestPiece =
+              selectedbpiece !== undefined && selectedbpiece !== null
+                ? availablePieces[selectedbpiece]
+                : piece;
           }
         }
 
@@ -339,8 +470,48 @@ export default function QuartoGame() {
             return spot;
           }
         }
+        // utiliser la valeure retournee
 
         // Next, look for strategic positions (center and corners first)
+        const strategicSpots = [5, 6, 9, 10]; // Center spots
+        const cornerSpots = [0, 3, 12, 15]; // Corner spots
+
+        // Try center spots first
+        for (const spot of strategicSpots) {
+          if (emptySpots.includes(spot)) {
+            return spot;
+          }
+        }
+
+        // Then try corners
+        for (const spot of cornerSpots) {
+          if (emptySpots.includes(spot)) {
+            return spot;
+          }
+        }
+
+        // Otherwise, pick random
+        return emptySpots[Math.floor(Math.random() * emptySpots.length)];
+      }
+      // **********************NEGAMAX APPROFONDISSEMENT ITERATIF
+      else if (aiDifficulty === "appr_itera_negamax") {
+        // Hard: Try to win, block opponent, or set up future wins
+
+        // First, check for winning move
+        for (const spot of emptySpots) {
+          const testBoard = [...board];
+          testBoard[spot] = selectedPiece;
+
+          if (checkWinner(testBoard, gameLevel).hasWinner) {
+            return spot;
+          }
+        }
+
+        // utiliser la valeure retournee
+        console.log("selected pions: ", selectedbpiece);
+
+        if (selectedbpiece !== undefined) return selectedbpiece;
+        //Next, look for strategic positions (center and corners first)
         const strategicSpots = [5, 6, 9, 10]; // Center spots
         const cornerSpots = [0, 3, 12, 15]; // Corner spots
 

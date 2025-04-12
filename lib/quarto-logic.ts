@@ -96,7 +96,6 @@ export function checkWinner(
 }
 
 function checkWin(pieces: GamePiece[], line: any) {
-  console.log("pieces level: ", pieces);
   // Check each attribute for a match across all 4 pieces
   if (pieces.every((p) => p.tall) || pieces.every((p) => !p.tall)) {
     return { hasWinner: true, line };
