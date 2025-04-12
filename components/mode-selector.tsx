@@ -123,8 +123,14 @@ export default function ModeSelector({
               <SelectItem value="moyen">Moyen</SelectItem>
               <SelectItem value="minimax">Minimax</SelectItem>
               <SelectItem value="negamax">NegaMax</SelectItem>
+              <SelectItem value="appr_itera_minimax">
+                MiniMax (Approfondissement iteratif)
+              </SelectItem>
               <SelectItem value="appr_itera_negamax">
                 NegaMax (Approfondissement iteratif)
+              </SelectItem>
+              <SelectItem value="appr_itera_alphaBeta">
+                AlphaBeta (Approfondissement iteratif)
               </SelectItem>
               <SelectItem value="alphaBeta">Difficile (alphaBeta)</SelectItem>
               <SelectItem value="sssStar">Difficile (SSS*)</SelectItem>

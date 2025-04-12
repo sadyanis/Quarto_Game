@@ -11,8 +11,8 @@ import { Button } from "@/components/ui/button";
 import { generateQuartoPieces, checkWinner } from "@/lib/quarto-logic";
 import { motion, AnimatePresence } from "framer-motion";
 import { useColor } from "./color-context";
-import { alphaBeta } from "@/algorithms/alphaBeta";
-import { minimax } from "@/algorithms/minimax";
+import { alphaBeta, approfIteratifAlphaBeta } from "@/algorithms/alphaBeta";
+import { minimax, approfIteratifMinimax } from "@/algorithms/minimax";
 import { negamax, approfIteratifNegamax } from "@/algorithms/negamax";
 import { sssStar } from "@/algorithms/sssStar";
 import { negAlphaBeta } from "@/algorithms/negAlphaBeta";
@@ -160,7 +160,7 @@ export default function QuartoGame() {
               const score = alphaBeta(
                 testBoard,
                 0,
-                false,
+                true,
                 -Infinity,
                 Infinity,
                 gameLevel
@@ -187,7 +187,7 @@ export default function QuartoGame() {
             if (board[i] === null) {
               const testBoard = [...board];
               testBoard[i] = piece;
-              const score = minimax(testBoard, 0, false, gameLevel);
+              const score = minimax(testBoard, 0, true, gameLevel, 3);
               if (score < worstScore) worstScore = score;
             }
           }
@@ -242,6 +242,9 @@ export default function QuartoGame() {
               var approAlphaBeta = approfIteratifAlphaBeta(
                 testBoard,
                 1,
+                true,
+                -Infinity,
+                Infinity,
                 maxDepth, // par defaut 5, mais au debut 3 suffisent
                 gameLevel,
                 3000 //pour 3 secondes
@@ -327,7 +330,7 @@ export default function QuartoGame() {
               testBoard[i] = piece;
               var approMiniMax = approfIteratifMinimax(
                 testBoard,
-                1,
+                true, // isMaximizing
                 maxDepth, // par defaut 5, mais au debut 3 suffisent
                 gameLevel,
                 3000 //pour 3 secondes
@@ -493,8 +496,12 @@ export default function QuartoGame() {
         // Otherwise, pick random
         return emptySpots[Math.floor(Math.random() * emptySpots.length)];
       }
-      // **********************NEGAMAX APPROFONDISSEMENT ITERATIF
-      else if (aiDifficulty === "appr_itera_negamax") {
+      // **********************NEGAMAX -- MINIMAX -- ALPHABETA APPROFONDISSEMENT ITERATIF
+      else if (
+        aiDifficulty === "appr_itera_negamax" ||
+        "appr_itera_minimax" ||
+        "appr_itera_alphaBeta"
+      ) {
         // Hard: Try to win, block opponent, or set up future wins
 
         // First, check for winning move

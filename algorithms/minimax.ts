@@ -70,9 +70,9 @@ export function minimax(
 }
 
 // Approfondissement iteratif Minimax
-export function approfIteratifNegamax(
+export function approfIteratifMinimax(
   board: BoardState,
-  joueur: number,
+  isMaximizing: boolean,
   maxDepth: number,
   gameLevel: Levels,
   timeLimit: number // Limite de temps en millisecondes
@@ -104,7 +104,13 @@ export function approfIteratifNegamax(
           solid: false,
           selected: false,
         }; // Simulation d'un coup
-        const evalScore = minimax(board, depth + 1, false, gameLevel, maxDepth);
+        const evalScore = minimax(
+          board,
+          depth + 1,
+          !isMaximizing,
+          gameLevel,
+          maxDepth
+        );
         moves.push({ index: i, valeur: evalScore });
         board[i] = null; // Annulation du coup
 
