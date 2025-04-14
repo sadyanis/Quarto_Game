@@ -10,7 +10,7 @@ export function negAlphaBeta( board : BoardState , depth: number , availablePiec
         if (board[i] === null) {
             // essayer de placer une piece sur le plateau
             
-                const piece = { id: -1, tall: true, dark: true, square: true, solid: true, selected: false }; // Simulation d'un coup
+                const piece = { id: -1, tall: false, dark: false, square: false, solid: false, selected: false }; // Simulation d'un coup
                 
                 board[i] = piece;
                 const newAvailablePieces = availablePieces;
