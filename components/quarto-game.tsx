@@ -14,7 +14,7 @@ import { useColor } from "./color-context";
 import { alphaBeta, approfIteratifAlphaBeta } from "@/algorithms/alphaBeta";
 import { minimax, approfIteratifMinimax } from "@/algorithms/minimax";
 import { negamax, approfIteratifNegamax } from "@/algorithms/negamax";
-import { sssStar } from "@/algorithms/sssStar";
+import { getBestMoveSSStar } from "@/algorithms/sssStar";
 import { negAlphaBeta } from "@/algorithms/negAlphaBeta";
 import GameEndAnimation from "./GameEndAnimation"
 
@@ -358,28 +358,7 @@ export default function QuartoGame() {
       }
 
       if (aiDifficulty === "sssStar") {
-        let bestPiece = availablePieces[0];
-        let bestScore = -Infinity;
-
-        for (const piece of availablePieces) {
-          let worstScore = Infinity;
-
-          for (let i = 0; i < board.length; i++) {
-            if (board[i] === null) {
-              const testBoard = [...board];
-              testBoard[i] = piece;
-              const score = sssStar(testBoard, 3, false, gameLevel);
-              if (score < worstScore) worstScore = score;
-            }
-          }
-
-          if (worstScore > bestScore) {
-            bestScore = worstScore;
-            bestPiece = piece;
-          }
-        }
-
-        return bestPiece;
+        return getBestMoveSSStar(board, availablePieces, null, gameLevel)
       }else if (aiDifficulty === "negAlphaBeta") {
         let bestPiece = availablePieces[0];
         let bestScore = -Infinity;
@@ -540,20 +519,8 @@ export default function QuartoGame() {
         return emptySpots[Math.floor(Math.random() * emptySpots.length)];
       }
       if (aiDifficulty === "sssStar") {
-        let bestMove = emptySpots[0];
-        let bestScore = -Infinity;
-
-        for (const spot of emptySpots) {
-          const testBoard = [...board];
-          testBoard[spot] = selectedPiece;
-          const score = sssStar(testBoard, 3, true, gameLevel);
-          if (score > bestScore) {
-            bestScore = score;
-            bestMove = spot;
-          }
-        }
-
-        return bestMove;
+        // faire le meilleur placement de la piece 
+        return getBestMoveSSStar(board, pieces, selectedPiece, gameLevel)
       } else if (aiDifficulty === "negAlphaBeta" ){
         const availablePieces = pieces.filter((p) => !p.selected);
         let bestMove = emptySpots[0];
