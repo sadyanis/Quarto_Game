@@ -358,7 +358,7 @@ export default function QuartoGame() {
       }
 
       if (aiDifficulty === "sssStar") {
-        return getBestMoveSSStar(board, availablePieces, null, gameLevel)
+        return getBestMoveSSStar(board, availablePieces,null,gameLevel);
       }else if (aiDifficulty === "negAlphaBeta") {
         let bestPiece = availablePieces[0];
         let bestScore = -Infinity;
