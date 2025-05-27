@@ -3,7 +3,6 @@
 import { motion, AnimatePresence } from "framer-motion"
 import { Button } from "@/components/ui/button"
 import { RefreshCw } from "lucide-react"
-import { a } from "framer-motion/client"
 
 interface GameControlsProps {
   onReset: () => void

@@ -254,8 +254,8 @@ export default function QuartoGame() {
                 gameLevel,
                 3000 //pour 3 secondes
               ); //appeller negamax pour joueur min
-              let { score } = approAlphaBeta;
-              var { bpiece } = approAlphaBeta;
+              const { score } = approAlphaBeta;
+              const { bpiece } = approAlphaBeta;
               //mettre a jour le pire score
               if (score < worstScore) {
                 worstScore = score;
@@ -291,7 +291,7 @@ export default function QuartoGame() {
             if (board[i] === null) {
               const testBoard = [...board];
               testBoard[i] = piece;
-              var approNegamax = approfIteratifNegamax(
+              let approNegamax = approfIteratifNegamax(
                 testBoard,
                 1,
                 maxDepth, // par defaut 5, mais au debut 3 suffisent
@@ -299,7 +299,7 @@ export default function QuartoGame() {
                 3000 //pour 3 secondes
               ); //appeller negamax pour joueur min
               let { score } = approNegamax;
-              var { bpiece } = approNegamax;
+              const { bpiece } = approNegamax;
               //mettre a jour le pire score
               if (score < worstScore) {
                 worstScore = score;
@@ -333,7 +333,7 @@ export default function QuartoGame() {
             if (board[i] === null) {
               const testBoard = [...board];
               testBoard[i] = piece;
-              var approMiniMax = approfIteratifMinimax(
+              let approMiniMax = approfIteratifMinimax(
                 testBoard,
                 true, // isMaximizing
                 maxDepth, // par defaut 5, mais au debut 3 suffisent
@@ -341,7 +341,7 @@ export default function QuartoGame() {
                 3000 //pour 3 secondes
               ); //appeller MiniMax pour joueur min
               let { score } = approMiniMax;
-              var { bpiece } = approMiniMax;
+              const { bpiece } = approMiniMax;
               //mettre a jour le pire score
               if (score < worstScore) {
                 worstScore = score;

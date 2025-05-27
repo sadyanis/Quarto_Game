@@ -33,8 +33,6 @@ export default function ModeSelector({
   resetGame,
   aiDifficulty,
   setAiDifficulty,
-  primaryColor,
-  setPrimaryColor,
 }: ModeSelectorProps) {
   const [showOptions, setShowOptions] = useState(false);
 

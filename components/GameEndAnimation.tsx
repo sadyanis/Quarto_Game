@@ -1,8 +1,6 @@
 "use client"
 
 import confetti from "canvas-confetti"
-import { on } from "events"
-import { hover } from "framer-motion"
 import { useEffect } from "react"
 
 interface GameEndAnimationProps {
