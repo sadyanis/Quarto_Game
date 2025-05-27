@@ -18,7 +18,7 @@ export default function GameBoard({
   winningLine, 
   primaryColor = "#ec4899", 
   disabled = false // Nouvelle valeur par défaut
-}: GameBoardProps) { {
+}: GameBoardProps) {
   return (
     <motion.div
       className="aspect-square w-full max-w-md mx-auto"
