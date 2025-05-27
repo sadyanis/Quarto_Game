@@ -244,7 +244,7 @@ export default function QuartoGame() {
             if (board[i] === null) {
               const testBoard = [...board];
               testBoard[i] = piece;
-              var approAlphaBeta = approfIteratifAlphaBeta(
+              const approAlphaBeta = approfIteratifAlphaBeta(
                 testBoard,
                 1,
                 true,
@@ -291,14 +291,14 @@ export default function QuartoGame() {
             if (board[i] === null) {
               const testBoard = [...board];
               testBoard[i] = piece;
-              let approNegamax = approfIteratifNegamax(
+              const approNegamax = approfIteratifNegamax(
                 testBoard,
                 1,
                 maxDepth, // par defaut 5, mais au debut 3 suffisent
                 gameLevel,
                 3000 //pour 3 secondes
               ); //appeller negamax pour joueur min
-              let { score } = approNegamax;
+              const { score } = approNegamax;
               const { bpiece } = approNegamax;
               //mettre a jour le pire score
               if (score < worstScore) {
@@ -333,14 +333,14 @@ export default function QuartoGame() {
             if (board[i] === null) {
               const testBoard = [...board];
               testBoard[i] = piece;
-              let approMiniMax = approfIteratifMinimax(
+              const approMiniMax = approfIteratifMinimax(
                 testBoard,
                 true, // isMaximizing
                 maxDepth, // par defaut 5, mais au debut 3 suffisent
                 gameLevel,
                 3000 //pour 3 secondes
               ); //appeller MiniMax pour joueur min
-              let { score } = approMiniMax;
+              const { score } = approMiniMax;
               const { bpiece } = approMiniMax;
               //mettre a jour le pire score
               if (score < worstScore) {
@@ -545,7 +545,7 @@ export default function QuartoGame() {
       } // Dans getAiMove
       
     }
-  }, [aiDifficulty, board, pieces, selectedPiece]);
+  }, [aiDifficulty, board, pieces, selectedPiece, gameLevel]);
 
   // AI move
   useEffect(() => {
@@ -577,6 +577,8 @@ export default function QuartoGame() {
     gameStatus,
     aiDifficulty,
     getAiMove,
+    handlePlacePiece,
+    handleSelectPiece,
   ]);
 
   return (

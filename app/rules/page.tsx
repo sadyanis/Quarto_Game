@@ -434,7 +434,7 @@ export default function RulesPage() {
         >
           <h2 className="text-2xl font-bold mb-6">Prêt à Jouer ?</h2>
           <p className="text-muted-foreground mb-6">
-            Choisissez votre niveau de difficulté et testez vos compétences stratégiques !
+            Choisissez votre niveau de difficult&eacute; et testez vos comp&eacute;tences strat&eacute;giques&nbsp;!          
           </p>
           <Button asChild size="lg" className="text-lg group">
             <Link href="/play">
