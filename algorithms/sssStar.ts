@@ -4,7 +4,7 @@ import { checkWinner } from "@/lib/quarto-logic";
 import { Levels } from "@/components/quarto-game";
 import { TranspositionTable } from "./transpositionTable";
 import { AlertTriangle } from "lucide-react";
-
+/** */
 export type NoeudType = "MAX" | "MIN"; 
 export type StateType = "VIVANT" | "RESOLU";
 
