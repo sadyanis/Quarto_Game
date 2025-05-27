@@ -3,7 +3,8 @@
 import { motion } from "framer-motion"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { ArrowRight, CheckCircle } from "lucide-react"
+import { ArrowRight, CheckCircle, Star, Trophy, Target, Zap } from "lucide-react"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 export default function RulesPage() {
   const container = {
@@ -36,12 +37,12 @@ export default function RulesPage() {
     {
       title: "Objectif",
       description:
-        "Le but est de former une ligne de quatre pièces (horizontale, verticale ou diagonale) qui partagent au moins un attribut commun.",
+        "Le but est de former une ligne de quatre pièces (selon le niveau choisi) qui partagent au moins un attribut commun.",
     },
     {
       title: "Victoire",
       description:
-        "Le joueur qui place la quatrième pièce dans une ligne avec un attribut commun gagne la partie. Attention à ne pas donner une pièce gagnante à votre adversaire !",
+        "Le joueur qui place la quatrième pièce dans une configuration gagnante remporte la partie. Attention à ne pas donner une pièce gagnante à votre adversaire !",
     },
   ]
 
@@ -49,8 +50,33 @@ export default function RulesPage() {
     "Faites attention aux quatre attributs lorsque vous sélectionnez des pièces pour votre adversaire",
     "Essayez de créer plusieurs lignes potentiellement gagnantes pour augmenter vos chances",
     "Parfois, forcer votre adversaire à vous donner une pièce spécifique est une stratégie gagnante",
-    "Surveillez les lignes diagonales, elles sont souvent négligées",
+    "Surveillez toutes les configurations possibles selon le niveau de difficulté choisi",
   ]
+
+  // Fonction pour créer une grille avec des positions mises en évidence
+  const createGrid = (highlightedPositions: number[], title: string, color = "primary") => (
+    <div className="mb-6">
+      <h4 className="font-semibold mb-3 text-center">{title}</h4>
+      <div className="grid grid-cols-4 gap-1 p-4 bg-muted rounded-lg max-w-48 mx-auto">
+        {Array.from({ length: 16 }).map((_, i) => {
+          const isHighlighted = highlightedPositions.includes(i)
+          return (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: i * 0.03 }}
+              className={`aspect-square rounded-sm flex items-center justify-center text-xs font-bold ${
+                isHighlighted ? `bg-${color} text-${color}-foreground` : "bg-background border border-border"
+              }`}
+            >
+              {i}
+            </motion.div>
+          )
+        })}
+      </div>
+    </div>
+  )
 
   return (
     <main className="min-h-screen py-16">
@@ -59,7 +85,7 @@ export default function RulesPage() {
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="max-w-3xl mx-auto mb-16"
+          className="max-w-4xl mx-auto mb-16"
         >
           <h1 className="text-4xl font-bold mb-6">Comment Jouer à Quarto</h1>
           <p className="text-xl text-muted-foreground">
@@ -187,7 +213,7 @@ export default function RulesPage() {
           </div>
         </motion.section>
 
-        {/* Winning Example */}
+        {/* Difficulty Levels */}
         <motion.section
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -195,59 +221,176 @@ export default function RulesPage() {
           viewport={{ once: true, margin: "-100px" }}
           className="mb-16 bg-card rounded-xl p-8 shadow-lg"
         >
-          <h2 className="text-2xl font-bold mb-6">Exemples de Victoire</h2>
+          <h2 className="text-2xl font-bold mb-6 text-center">Niveaux de Difficulté</h2>
+          <p className="text-center text-muted-foreground mb-8">
+            Quarto propose différents niveaux de difficulté avec des configurations de victoire variées
+          </p>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div>
-              <h3 className="text-lg font-semibold mb-4">Exemple 1 : Toutes les Pièces Grandes</h3>
-              <div className="grid grid-cols-4 gap-2 p-4 bg-muted rounded-lg">
-                {Array.from({ length: 16 }).map((_, i) => {
-                  const isWinningPiece = i === 0 || i === 5 || i === 10 || i === 15
-                  return (
-                    <motion.div
-                      key={i}
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      transition={{ delay: i * 0.03 }}
-                      className={`aspect-square rounded-md grid-cell flex items-center justify-center ${
-                        isWinningPiece ? "ring-2 ring-primary" : ""
-                      }`}
-                    >
-                      {isWinningPiece && <div className="w-10 h-10 rounded-md bg-primary" />}
-                    </motion.div>
-                  )
-                })}
-              </div>
-              <p className="mt-3 text-sm text-muted-foreground">
-                Une ligne diagonale de pièces grandes (indépendamment des autres attributs)
-              </p>
-            </div>
+          <Tabs defaultValue="level1" className="w-full">
+            <TabsList className="grid w-full grid-cols-4">
+              <TabsTrigger value="level1" className="flex items-center gap-2">
+                <Star className="h-4 w-4" />
+                <span className="hidden sm:inline">Niveau 1</span>
+              </TabsTrigger>
+              <TabsTrigger value="level2" className="flex items-center gap-2">
+                <Trophy className="h-4 w-4" />
+                <span className="hidden sm:inline">Niveau 2</span>
+              </TabsTrigger>
+              <TabsTrigger value="level3" className="flex items-center gap-2">
+                <Target className="h-4 w-4" />
+                <span className="hidden sm:inline">Niveau 3</span>
+              </TabsTrigger>
+              <TabsTrigger value="level4" className="flex items-center gap-2">
+                <Zap className="h-4 w-4" />
+                <span className="hidden sm:inline">Niveau 4</span>
+              </TabsTrigger>
+            </TabsList>
 
-            <div>
-              <h3 className="text-lg font-semibold mb-4">Exemple 2 : Toutes les Pièces Rondes</h3>
-              <div className="grid grid-cols-4 gap-2 p-4 bg-muted rounded-lg">
-                {Array.from({ length: 16 }).map((_, i) => {
-                  const isWinningPiece = i === 4 || i === 5 || i === 6 || i === 7
-                  return (
-                    <motion.div
-                      key={i}
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      transition={{ delay: i * 0.03 }}
-                      className={`aspect-square rounded-md grid-cell flex items-center justify-center ${
-                        isWinningPiece ? "ring-2 ring-primary" : ""
-                      }`}
-                    >
-                      {isWinningPiece && <div className="w-8 h-8 rounded-full bg-secondary" />}
-                    </motion.div>
-                  )
-                })}
+            <TabsContent value="level1" className="mt-6">
+              <div className="bg-muted/50 rounded-lg p-6">
+                <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
+                  <Star className="h-5 w-5 text-yellow-500" />
+                  Niveau 1 - Classique
+                </h3>
+                <p className="mb-6 text-muted-foreground">
+                  Le niveau classique de Quarto avec les lignes traditionnelles : horizontales, verticales et
+                  diagonales.
+                </p>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <div>
+                    <h4 className="font-semibold mb-3">Lignes Horizontales</h4>
+                    <div className="space-y-2">
+                      {createGrid([0, 1, 2, 3], "Ligne 1", "blue")}
+                      {createGrid([4, 5, 6, 7], "Ligne 2", "green")}
+                      {createGrid([8, 9, 10, 11], "Ligne 3", "orange")}
+                      {createGrid([12, 13, 14, 15], "Ligne 4", "purple")}
+                    </div>
+                  </div>
+
+                  <div>
+                    <h4 className="font-semibold mb-3">Lignes Verticales</h4>
+                    <div className="space-y-2">
+                      {createGrid([0, 4, 8, 12], "Colonne 1", "red")}
+                      {createGrid([1, 5, 9, 13], "Colonne 2", "indigo")}
+                      {createGrid([2, 6, 10, 14], "Colonne 3", "pink")}
+                      {createGrid([3, 7, 11, 15], "Colonne 4", "teal")}
+                    </div>
+                  </div>
+
+                  <div>
+                    <h4 className="font-semibold mb-3">Diagonales</h4>
+                    <div className="space-y-2">
+                      {createGrid([0, 5, 10, 15], "Diagonale 1", "amber")}
+                      {createGrid([3, 6, 9, 12], "Diagonale 2", "emerald")}
+                    </div>
+                  </div>
+                </div>
               </div>
-              <p className="mt-3 text-sm text-muted-foreground">
-                Une ligne horizontale de pièces rondes (deuxième rangée)
-              </p>
-            </div>
-          </div>
+            </TabsContent>
+
+            <TabsContent value="level2" className="mt-6">
+              <div className="bg-muted/50 rounded-lg p-6">
+                <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
+                  <Trophy className="h-5 w-5 text-blue-500" />
+                  Niveau 2 - Petits Carrés
+                </h3>
+                <p className="mb-6 text-muted-foreground">
+                  Ajoute les petits carrés 2×2 aux configurations gagnantes du niveau 1. Plus de possibilités de
+                  victoire !
+                </p>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <div>
+                    <h4 className="font-semibold mb-3">Première Ligne</h4>
+                    <div className="space-y-2">
+                      {createGrid([0, 1, 4, 5], "Carré 1", "blue")}
+                      {createGrid([1, 2, 5, 6], "Carré 2", "green")}
+                      {createGrid([2, 3, 6, 7], "Carré 3", "orange")}
+                    </div>
+                  </div>
+
+                  <div>
+                    <h4 className="font-semibold mb-3">Deuxième Ligne</h4>
+                    <div className="space-y-2">
+                      {createGrid([4, 5, 8, 9], "Carré 4", "purple")}
+                      {createGrid([5, 6, 9, 10], "Carré 5", "red")}
+                      {createGrid([6, 7, 10, 11], "Carré 6", "indigo")}
+                    </div>
+                  </div>
+
+                  <div>
+                    <h4 className="font-semibold mb-3">Troisième Ligne</h4>
+                    <div className="space-y-2">
+                      {createGrid([8, 9, 12, 13], "Carré 7", "pink")}
+                      {createGrid([9, 10, 13, 14], "Carré 8", "teal")}
+                      {createGrid([10, 11, 14, 15], "Carré 9", "amber")}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="level3" className="mt-6">
+              <div className="bg-muted/50 rounded-lg p-6">
+                <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
+                  <Target className="h-5 w-5 text-green-500" />
+                  Niveau 3 - Grands Carrés
+                </h3>
+                <p className="mb-6 text-muted-foreground">
+                  Ajoute les grands carrés (coins espacés) aux configurations précédentes. Stratégie avancée requise !
+                </p>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <h4 className="font-semibold mb-3">Carrés Supérieurs</h4>
+                    <div className="space-y-2">
+                      {createGrid([0, 2, 8, 10], "Grand Carré 1", "blue")}
+                      {createGrid([1, 3, 9, 11], "Grand Carré 2", "green")}
+                    </div>
+                  </div>
+
+                  <div>
+                    <h4 className="font-semibold mb-3">Carrés Inférieurs</h4>
+                    <div className="space-y-2">
+                      {createGrid([4, 6, 12, 14], "Grand Carré 3", "orange")}
+                      {createGrid([5, 7, 13, 15], "Grand Carré 4", "purple")}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="level4" className="mt-6">
+              <div className="bg-muted/50 rounded-lg p-6">
+                <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
+                  <Zap className="h-5 w-5 text-red-500" />
+                  Niveau 4 - Carrés Tournants
+                </h3>
+                <p className="mb-6 text-muted-foreground">
+                  Le niveau le plus difficile ! Ajoute les carrés en forme de losange/croix. Maîtrise ultime requise !
+                </p>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <h4 className="font-semibold mb-3">Losanges Supérieurs</h4>
+                    <div className="space-y-2">
+                      {createGrid([1, 4, 6, 9], "Losange 1", "blue")}
+                      {createGrid([2, 5, 7, 10], "Losange 2", "green")}
+                    </div>
+                  </div>
+
+                  <div>
+                    <h4 className="font-semibold mb-3">Losanges Inférieurs</h4>
+                    <div className="space-y-2">
+                      {createGrid([5, 8, 10, 13], "Losange 3", "orange")}
+                      {createGrid([6, 9, 11, 14], "Losange 4", "purple")}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </TabsContent>
+          </Tabs>
         </motion.section>
 
         {/* Strategy Tips */}
@@ -290,6 +433,9 @@ export default function RulesPage() {
           className="text-center"
         >
           <h2 className="text-2xl font-bold mb-6">Prêt à Jouer ?</h2>
+          <p className="text-muted-foreground mb-6">
+            Choisissez votre niveau de difficulté et testez vos compétences stratégiques !
+          </p>
           <Button asChild size="lg" className="text-lg group">
             <Link href="/play">
               Commencer à Jouer Maintenant
@@ -301,4 +447,3 @@ export default function RulesPage() {
     </main>
   )
 }
-
