@@ -40,6 +40,7 @@ export default function QuartoGame() {
   const [gameStatus, setGameStatus] = useState<"playing" | "won" | "draw">(
     "playing"
   );
+
   const [winningLine, setWinningLine] = useState<number[] | null>(null);
   const [aiDifficulty, setAiDifficulty] = useState<string>("facile");
   const { theme, setTheme } = useTheme();
@@ -89,7 +90,11 @@ export default function QuartoGame() {
     // Check for winner
     const result = checkWinner(newBoard, gameLevel);
     if (result.hasWinner) {
+      console.log("Winner found:", result);
       setGameStatus("won");
+      setWinningAttribute(
+        result.attribute ? result.attribute : "Aucun attribut commun"
+      );
       setWinningLine(result.line);
     } else if (!newBoard.includes(null)) {
       setGameStatus("draw");
@@ -714,6 +719,7 @@ export default function QuartoGame() {
               onReset={resetGame}
               gameStatus={gameStatus}
               primaryColor={primaryColor}
+              winningAttribute={winningAttribute}
             />
           </motion.div>
         </div>

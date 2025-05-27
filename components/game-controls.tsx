@@ -3,15 +3,18 @@
 import { motion, AnimatePresence } from "framer-motion"
 import { Button } from "@/components/ui/button"
 import { RefreshCw } from "lucide-react"
+import { a } from "framer-motion/client"
 
 interface GameControlsProps {
   onReset: () => void
   gameStatus: "playing" | "won" | "draw"
   primaryColor?: string
+  winningAttribute: string | null
 }
 
-export default function GameControls({ onReset, gameStatus, primaryColor = "#ec4899" }: GameControlsProps) {
+export default function GameControls({ onReset, gameStatus, primaryColor = "#ec4899", winningAttribute }: GameControlsProps) {
   return (
+    console.log("GameControls rendered"+ gameStatus +" " + winningAttribute),
     <motion.div
       className="bg-card rounded-lg shadow-md p-4"
       initial={{ opacity: 0 }}
@@ -57,16 +60,19 @@ export default function GameControls({ onReset, gameStatus, primaryColor = "#ec4
               border: `1px solid ${primaryColor}30`,
             }}
           >
-            <motion.p
-              className="text-foreground"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.2 }}
-            >
-              {gameStatus === "won"
-                ? "Félicitations ! Une ligne de quatre pièces avec un attribut commun a été formée."
-                : "La partie s'est terminée par un match nul. Toutes les pièces ont été placées sans ligne gagnante."}
-            </motion.p>
+           <motion.p
+            className="text-foreground"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.2 }}
+          >
+            {gameStatus === "won"
+              ? (
+                  <>Félicitations ! Quatre pièces avec un attribut commun a été formée
+                  {winningAttribute && <> : <b>{winningAttribute}</b></>}.</>
+                )
+              : "La partie s'est terminée par un match nul. Toutes les pièces ont été placées sans ligne gagnante."}
+          </motion.p>
           </motion.div>
         )}
       </AnimatePresence>

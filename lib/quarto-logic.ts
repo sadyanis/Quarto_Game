@@ -28,10 +28,11 @@ export function generateQuartoPieces(): GamePiece[] {
 // Check if there's a winning line on the board
 export function checkWinner(
   board: BoardState,
-  level: Levels
+  level: Levels,
 ): {
   hasWinner: boolean;
   line: number[] | null;
+  attribute?: string | null;
 } {
   // config niveau 1
   const lines = [
@@ -92,22 +93,22 @@ export function checkWinner(
     if (result.hasWinner) return result;
   }
 
-  return { hasWinner: false, line: null };
+  return { hasWinner: false, line: null , attribute: null };
 }
 
 function checkWin(pieces: GamePiece[], line: any) {
   // Check each attribute for a match across all 4 pieces
   if (pieces.every((p) => p.tall) || pieces.every((p) => !p.tall)) {
-    return { hasWinner: true, line };
+    return { hasWinner: true, line, attribute: "hauteur" };
   }
   if (pieces.every((p) => p.dark) || pieces.every((p) => !p.dark)) {
-    return { hasWinner: true, line };
+    return { hasWinner: true, line, attribute: "couleur" };
   }
   if (pieces.every((p) => p.square) || pieces.every((p) => !p.square)) {
     return { hasWinner: true, line };
   }
   if (pieces.every((p) => p.solid) || pieces.every((p) => !p.solid)) {
-    return { hasWinner: true, line };
+    return { hasWinner: true, line, attribute: "bordure" };
   }
   return { hasWinner: false, line: null };
 }
