@@ -51,32 +51,30 @@ export default function GameEndAnimation({ result, primaryColor, winner }: GameE
 
   return (
     <>
-      {result !== "playing" && (
-        <div className="fixed inset-x-0 top-20 flex top-0 items-center justify-center  z-50">
-          <div className="bg-white top-0 rounded-lg p-6 shadow-lg text-center">
-            {result === "won" ? (
-              <h2 className="text-2xl font-bold text-green-600">
-                🎉 {winner || "Un joueur"} a gagné ! 🎉
-              </h2>
-            ) : result === "lost" ? (
-              <h2 className="text-2xl font-bold text-red-600">
-                😢 tas perdu
-              </h2>
-            ) : (
-              <h2 className="text-2xl font-bold text-gray-600">🤝 Match nul ! 🤝</h2>
-            )}
-            <button
-              className="mt-4 px-4 py-2  text-white rounded hover:bg-opacity-6" 
-               style={{
-                backgroundColor: primaryColor,
-              }}
-              onClick={() => window.location.reload()} // Recharge la page pour recommencer
-            >
-              Rejouer
-            </button>
-          </div>
+      <div className="fixed inset-x-0 flex top-0 items-center justify-center  z-50">
+        <div className="bg-white top-0 rounded-lg p-6 shadow-lg text-center">
+          {result === "won" ? (
+            <h2 className="text-2xl font-bold text-green-600">
+              🎉 {winner || "Un joueur"} a gagné ! 🎉
+            </h2>
+          ) : result === "lost" ? (
+            <h2 className="text-2xl font-bold text-red-600">
+              😢 tas perdu
+            </h2>
+          ) : (
+            <h2 className="text-2xl font-bold text-gray-600">🤝 Match nul ! 🤝</h2>
+          )}
+          <button
+            className="mt-4 px-4 py-2  text-white rounded hover:bg-opacity-6" 
+             style={{
+              backgroundColor: primaryColor,
+            }}
+            onClick={() => window.location.reload()} // Recharge la page pour recommencer
+          >
+            Rejouer
+          </button>
         </div>
-      )}
+      </div>
     </>
   )
 }

@@ -89,8 +89,8 @@ export default function RulesPage() {
         >
           <h1 className="text-4xl font-bold mb-6">Comment Jouer à Quarto</h1>
           <p className="text-xl text-muted-foreground">
-            Quarto est un jeu de plateau pour deux joueurs inventé par le mathématicien suisse Blaise Müller. C'est un
-            jeu d'observation et de stratégie facile à apprendre mais difficile à maîtriser.
+            Quarto est un jeu de plateau pour deux joueurs inventé par le mathématicien suisse Blaise Müller. C&rsquo;est un
+            jeu d&rsquo;observation et de stratégie facile à apprendre mais difficile à maîtriser.
           </p>
         </motion.div>
 

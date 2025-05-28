@@ -101,21 +101,23 @@ function generateSuccessors(node: sssNode, gameLevel: Levels): sssNode[] {
     }
   } else {
     const worstPiece = selectLeastDangerousPiece(state.board, state.pieces, gameLevel);
-    
-    successors.push({
-      state: {
-        board: state.board,
-        pieces: state.pieces.filter(p => p.id !== worstPiece.id),
-        selectedPiece: null,
-        nodeType: "MAX",
-        depth: state.depth + 1,
-      },
-      type: "VIVANT",
-      value: node.value,
-      parent: node,
-      children: [],
-      move: worstPiece,
-    });
+
+    if (worstPiece) {
+      successors.push({
+        state: {
+          board: state.board,
+          pieces: state.pieces.filter(p => p.id !== worstPiece.id),
+          selectedPiece: null,
+          nodeType: "MAX",
+          depth: state.depth + 1,
+        },
+        type: "VIVANT",
+        value: node.value,
+        parent: node,
+        children: [],
+        move: worstPiece,
+      });
+    }
   }
   return successors;
 }
@@ -215,10 +217,12 @@ export function sssStarAlgorithm(
         if (rightBrother) {
           queue.insert(rightBrother);
         } else if (node.parent) {
-          node.parent.value = Math.max(...node.parent.children.map(c => c.value));
-          node.parent.bestChild = node.parent.children.find(c => c.value === node.parent.value);
-          node.parent.type = "RESOLU";
-          queue.insert(node.parent);
+          if (node.parent) {
+            node.parent.value = Math.max(...node.parent.children.map(c => c.value));
+            node.parent.bestChild = node.parent.children.find(c => c.value === node.parent!.value);
+            node.parent.type = "RESOLU";
+            queue.insert(node.parent);
+          }
         }
       }
     }

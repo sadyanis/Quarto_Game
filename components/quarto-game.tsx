@@ -61,7 +61,7 @@ export default function QuartoGame() {
   };
 
   // Handle piece selection
-  const handleSelectPiece = (piece: GamePiece) => {
+  const handleSelectPiece = useCallback((piece: GamePiece) => {
     if (gameStatus !== "playing") return;
 
     // Update pieces to mark the selected one
@@ -74,42 +74,31 @@ export default function QuartoGame() {
     // switch player
     setCurrentPlayer(currentPlayer === 1 ? 2 : 1);
     // si le gameMode est ai et que le joueur courant est 2
-  };
+  }, [gameStatus, pieces, currentPlayer]);
 
-  // Handle piece placement on board
-  const handlePlacePiece = (index: number) => {
-    // Vérifiez que la pièce est sélectionnée et que la case est vide
+ const handlePlacePiece = useCallback((index: number) => {
+    setBoard(prevBoard => {
+      if (!selectedPiece || prevBoard[index] !== null || gameStatus !== "playing") return prevBoard;
 
-    if (!selectedPiece || board[index] !== null || gameStatus !== "playing")
-      return;
+      const newBoard = [...prevBoard];
+      newBoard[index] = selectedPiece;
 
-    // Place the piece on the board
-    const newBoard = [...board];
-    newBoard[index] = selectedPiece;
+      const result = checkWinner(newBoard, gameLevel);
+      if (result.hasWinner) {
+        setGameStatus("won");
+        setWinningAttribute(result.attribute ? result.attribute : "Aucun attribut commun");
+        setWinningLine(result.line);
+      } else if (!newBoard.includes(null)) {
+        setGameStatus("draw");
+      }
 
-    // Check for winner
-    const result = checkWinner(newBoard, gameLevel);
-    if (result.hasWinner) {
-      console.log("Winner found:", result);
-      setGameStatus("won");
-      setWinningAttribute(
-        result.attribute ? result.attribute : "Aucun attribut commun"
-      );
-      setWinningLine(result.line);
-    } else if (!newBoard.includes(null)) {
-      setGameStatus("draw");
-    }
+      // Remove the placed piece from available pieces
+      setPieces(prevPieces => prevPieces.filter((p) => p.id !== selectedPiece.id));
+      setSelectedPiece(null);
 
-    setBoard(newBoard);
-
-    // Remove the placed piece from available pieces
-    const updatedPieces = pieces.filter((p) => p.id !== selectedPiece.id);
-    setPieces(updatedPieces);
-
-    // Switch player
-    // setCurrentPlayer(currentPlayer === 1 ? 2 : 1)
-    setSelectedPiece(null);
-  };
+      return newBoard;
+    });
+  }, [selectedPiece, gameStatus, gameLevel]);
 
   // AI strategies based on difficulty
   const getAiMove = useCallback(() => {
@@ -555,7 +544,7 @@ export default function QuartoGame() {
         () => {
           if (!selectedPiece) {
             const aiPiece = getAiMove();
-            if (aiPiece) {
+            if (aiPiece && typeof aiPiece !== "number") {
               handleSelectPiece(aiPiece);
             }
           } else {

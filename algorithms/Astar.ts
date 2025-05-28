@@ -77,7 +77,7 @@ function findBestPosition(
 function evaluateBoard(board: BoardState, gameLevel: Levels): number {
   const result = checkWinner(board, gameLevel);
   if (result.hasWinner) {
-    return result.winner === 1 ? 100 : -100;
+    return 100;
   }
 
   // Évalue les positions stratégiques

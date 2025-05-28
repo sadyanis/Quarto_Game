@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react"
 import { useTheme } from "next-themes"
 
+
 interface BackgroundAnimationProps {
   primaryColor?: string
 }
@@ -39,8 +40,8 @@ export default function BackgroundAnimation({ primaryColor = "#ec4899" }: Backgr
       color: string
 
       constructor() {
-        this.x = Math.random() * canvas.width
-        this.y = Math.random() * canvas.height
+        this.x = Math.random() * canvas!.width
+        this.y = Math.random() * canvas!.height
         this.size = Math.random() * 10 + 5
         this.speedX = (Math.random() - 0.5) * 0.3
         this.speedY = (Math.random() - 0.5) * 0.3
@@ -55,14 +56,15 @@ export default function BackgroundAnimation({ primaryColor = "#ec4899" }: Backgr
         this.y += this.speedY
         this.rotation += this.rotationSpeed
 
-        if (this.x > canvas.width + 50) this.x = -50
-        else if (this.x < -50) this.x = canvas.width + 50
+        if (this.x > canvas!.width + 50) this.x = -50
+        else if (this.x < -50) this.x = canvas!.width + 50
 
-        if (this.y > canvas.height + 50) this.y = -50
-        else if (this.y < -50) this.y = canvas.height + 50
+        if (this.y > canvas!.height + 50) this.y = -50
+        else if (this.y < -50) this.y = canvas!.height + 50
       }
 
       draw() {
+        if (!ctx) return;
         ctx.save()
         ctx.translate(this.x, this.y)
         ctx.rotate(this.rotation)
@@ -104,6 +106,7 @@ export default function BackgroundAnimation({ primaryColor = "#ec4899" }: Backgr
     }
 
     function animate() {
+      if (!ctx || !canvas) return;
       ctx.clearRect(0, 0, canvas.width, canvas.height)
 
       for (const paw of catPaws) {
