@@ -241,29 +241,29 @@ export default function QuartoGame() {
       //   for (const piece of availablePieces) {
       //     let worstScore = Infinity;
 
-          for (let i = 0; i < board.length; i++) {
-            if (board[i] === null) {
-              const testBoard = [...board];
-              testBoard[i] = piece;
-              var approAlphaBeta = approfIteratifAlphaBeta(
-                testBoard,
-                1,
-                true,
-                -Infinity,
-                Infinity,
-                maxDepth, // par defaut 5, mais au debut 3 suffisent
-                gameLevel,
-                3000 //pour 3 secondes
-              ); //appeller negamax pour joueur min
-              let { score } = approAlphaBeta;
-              var { bpiece } = approAlphaBeta;
-              //mettre a jour le pire score
-              if (score < worstScore) {
-                worstScore = score;
-                selectedbpiece = bpiece;
-              }
-            }
-          }
+      //     for (let i = 0; i < board.length; i++) {
+      //       if (board[i] === null) {
+      //         const testBoard = [...board];
+      //         testBoard[i] = piece;
+      //         var approAlphaBeta = approfIteratifAlphaBeta(
+      //           testBoard,
+      //           1,
+      //           true,
+      //           -Infinity,
+      //           Infinity,
+      //           maxDepth, // par defaut 5, mais au debut 3 suffisent
+      //           gameLevel,
+      //           3000 //pour 3 secondes
+      //         ); //appeller negamax pour joueur min
+      //         let { score } = approAlphaBeta;
+      //         var { bpiece } = approAlphaBeta;
+      //         //mettre a jour le pire score
+      //         if (score < worstScore) {
+      //           worstScore = score;
+      //           selectedbpiece = bpiece;
+      //         }
+      //       }
+      //     }
 
       //     if (worstScore > bestScore) {
       //       bestScore = worstScore;
