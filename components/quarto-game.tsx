@@ -16,8 +16,7 @@ import { minimax, approfIteratifMinimax } from "@/algorithms/minimax";
 import { negamax, approfIteratifNegamax } from "@/algorithms/negamax";
 import { getBestMoveSSStar } from "@/algorithms/sssStar";
 import { negAlphaBeta } from "@/algorithms/negAlphaBeta";
-import GameEndAnimation from "./GameEndAnimation"
-
+import GameEndAnimation from "./GameEndAnimation";
 
 export type GameMode = "ai" | "local" | "online";
 export type Levels = "level1" | "level2" | "level3" | "level4";
@@ -46,8 +45,7 @@ export default function QuartoGame() {
   const { theme, setTheme } = useTheme();
   const { primaryColor, setPrimaryColor } = useColor();
   const [gameLevel, setGameLevel] = useState<Levels>("level1");
-  const [winningAttribute, setWinningAttribute] = useState<string | null>(null)
-
+  const [winningAttribute, setWinningAttribute] = useState<string | null>(null);
 
   // Reset game
   const resetGame = () => {
@@ -56,8 +54,7 @@ export default function QuartoGame() {
     setCurrentPlayer(1);
     setSelectedPiece(null);
     setGameStatus("playing");
-    setWinningAttribute(null)
-
+    setWinningAttribute(null);
   };
 
   // Handle piece selection
@@ -192,7 +189,15 @@ export default function QuartoGame() {
             if (board[i] === null) {
               const testBoard = [...board];
               testBoard[i] = piece;
-              const score = minimax(testBoard, 0, true, gameLevel, 3);
+              const score = minimax(
+                testBoard,
+                0,
+                true,
+                gameLevel,
+                3,
+                piece,
+                availablePieces
+              ).score;
               if (score < worstScore) worstScore = score;
             }
           }
@@ -215,8 +220,15 @@ export default function QuartoGame() {
             if (board[i] === null) {
               const testBoard = [...board];
               testBoard[i] = piece;
-              const score = negamax(testBoard, 0, 1, gameLevel, 3); //appeller negamax pour joueur min
-              if (score < worstScore) worstScore = score;
+              const score = negamax(
+                testBoard,
+                0,
+                gameLevel,
+                piece,
+                availablePieces,
+                1
+              ); //appeller negamax pour joueur min
+              if (score.score < worstScore) worstScore = score.score;
             }
           }
 
@@ -229,133 +241,136 @@ export default function QuartoGame() {
         return bestPiece;
       }
       // Approfondissement iteratif AlphaBeta
-      else if (aiDifficulty == "appr_itera_alphaBeta") {
-        //Optimisation: definir la profondeur en fonction du nombre de coups jouer
-        let maxDepth = 5;
+      // else if (aiDifficulty == "appr_itera_alphaBeta") {
+      //   //Optimisation: definir la profondeur en fonction du nombre de coups jouer
+      //   let maxDepth = 5;
 
-        if (board.filter((cell) => cell !== null).length < 3) maxDepth = 3; // ici on passe a profondeur 5
-        let bestPiece = availablePieces[0];
-        let bestScore = -Infinity;
-        console.log("Max Depth: ", maxDepth);
-        for (const piece of availablePieces) {
-          let worstScore = Infinity;
+      //   if (board.filter((cell) => cell !== null).length < 3) maxDepth = 3; // ici on passe a profondeur 5
+      //   let bestPiece = availablePieces[0];
+      //   let bestScore = -Infinity;
+      //   console.log("Max Depth: ", maxDepth);
+      //   for (const piece of availablePieces) {
+      //     let worstScore = Infinity;
 
-          for (let i = 0; i < board.length; i++) {
-            if (board[i] === null) {
-              const testBoard = [...board];
-              testBoard[i] = piece;
-              var approAlphaBeta = approfIteratifAlphaBeta(
-                testBoard,
-                1,
-                true,
-                -Infinity,
-                Infinity,
-                maxDepth, // par defaut 5, mais au debut 3 suffisent
-                gameLevel,
-                3000 //pour 3 secondes
-              ); //appeller negamax pour joueur min
-              let { score } = approAlphaBeta;
-              var { bpiece } = approAlphaBeta;
-              //mettre a jour le pire score
-              if (score < worstScore) {
-                worstScore = score;
-                selectedbpiece = bpiece;
-              }
-            }
-          }
+      //     for (let i = 0; i < board.length; i++) {
+      //       if (board[i] === null) {
+      //         const testBoard = [...board];
+      //         testBoard[i] = piece;
+      //         var approAlphaBeta = approfIteratifAlphaBeta(
+      //           testBoard,
+      //           1,
+      //           true,
+      //           -Infinity,
+      //           Infinity,
+      //           maxDepth, // par defaut 5, mais au debut 3 suffisent
+      //           gameLevel,
+      //           3000 //pour 3 secondes
+      //         ); //appeller negamax pour joueur min
+      //         let { score } = approAlphaBeta;
+      //         var { bpiece } = approAlphaBeta;
+      //         //mettre a jour le pire score
+      //         if (score < worstScore) {
+      //           worstScore = score;
+      //           selectedbpiece = bpiece;
+      //         }
+      //       }
+      //     }
 
-          if (worstScore > bestScore) {
-            bestScore = worstScore;
-            bestPiece =
-              selectedbpiece !== undefined && selectedbpiece !== null
-                ? availablePieces[selectedbpiece]
-                : piece;
-          }
-        }
+      //     if (worstScore > bestScore) {
+      //       bestScore = worstScore;
+      //       bestPiece =
+      //         selectedbpiece !== undefined && selectedbpiece !== null
+      //           ? availablePieces[selectedbpiece]
+      //           : piece;
+      //     }
+      //   }
 
-        return bestPiece;
-      }
+      //   return bestPiece;
+      // }
       // Approfondissement iteratif Negamax
       else if (aiDifficulty == "appr_itera_negamax") {
-        //Optimisation: definir la profondeur en fonction du nombre de coups jouer
         let maxDepth = 5;
+        if (board.filter((cell) => cell !== null).length < 3) maxDepth = 3;
 
-        if (board.filter((cell) => cell !== null).length < 3) maxDepth = 3; // ici on passe a profondeur 5
         let bestPiece = availablePieces[0];
         let bestScore = -Infinity;
-        console.log("Max Depth: ", maxDepth);
-        for (const piece of availablePieces) {
+
+        for (const pieceToGive of availablePieces) {
           let worstScore = Infinity;
 
           for (let i = 0; i < board.length; i++) {
             if (board[i] === null) {
               const testBoard = [...board];
-              testBoard[i] = piece;
-              var approNegamax = approfIteratifNegamax(
+              testBoard[i] = pieceToGive; // pièce reçue actuellement
+
+              const remainingPieces = availablePieces.filter(
+                (p) => p.id !== pieceToGive.id
+              );
+              const result = approfIteratifNegamax(
                 testBoard,
-                1,
-                maxDepth, // par defaut 5, mais au debut 3 suffisent
+                maxDepth,
                 gameLevel,
-                3000 //pour 3 secondes
-              ); //appeller negamax pour joueur min
-              let { score } = approNegamax;
-              var { bpiece } = approNegamax;
-              //mettre a jour le pire score
-              if (score < worstScore) {
-                worstScore = score;
-                selectedbpiece = bpiece;
+                3000, // timeLimit (en ms)
+                pieceToGive, // pièce à placer au prochain tour
+                remainingPieces // les pièces restantes après celle qu'on donne
+              );
+
+              if (result.score < worstScore) {
+                worstScore = result.score;
+                selectedbpiece = result.bestMoveIndex;
               }
             }
           }
 
           if (worstScore > bestScore) {
             bestScore = worstScore;
-            bestPiece =
-              selectedbpiece !== undefined && selectedbpiece !== null
-                ? availablePieces[selectedbpiece]
-                : piece;
+            bestPiece = pieceToGive;
           }
         }
 
         return bestPiece;
       } else if (aiDifficulty == "appr_itera_minimax") {
-        //Optimisation: definir la profondeur en fonction du nombre de coups jouer
         let maxDepth = 5;
+        if (board.filter((cell) => cell !== null).length < 3) maxDepth = 3;
 
-        if (board.filter((cell) => cell !== null).length < 3) maxDepth = 3; // ici on passe a profondeur 5
         let bestPiece = availablePieces[0];
         let bestScore = -Infinity;
-        console.log("Max Depth: ", maxDepth);
-        for (const piece of availablePieces) {
+
+        for (const pieceToGive of availablePieces) {
+          // boucle sur les pieces restantes
           let worstScore = Infinity;
 
           for (let i = 0; i < board.length; i++) {
             if (board[i] === null) {
+              // boucles sur les positions jouables
               const testBoard = [...board];
-              testBoard[i] = piece;
-              var approMiniMax = approfIteratifMinimax(
+              testBoard[i] = pieceToGive;
+
+              // trouver toutes les autres pieces sauf celle simulee actuellment (pieceToGive)
+              const remainingPieces = availablePieces.filter(
+                (p) => p.id !== pieceToGive.id
+              );
+
+              const result = approfIteratifMinimax(
                 testBoard,
                 true, // isMaximizing
-                maxDepth, // par defaut 5, mais au debut 3 suffisent
+                maxDepth,
                 gameLevel,
-                3000 //pour 3 secondes
-              ); //appeller MiniMax pour joueur min
-              let { score } = approMiniMax;
-              var { bpiece } = approMiniMax;
-              //mettre a jour le pire score
-              if (score < worstScore) {
-                worstScore = score;
-                selectedbpiece = bpiece;
+                3000, // timeLimit (en ms)
+                pieceToGive, // piece à placer au prochain tour
+                remainingPieces // les pieces restantes après celle qu'on donne
+              );
+
+              if (result.score < worstScore) {
+                worstScore = result.score;
+                selectedbpiece = result.bestMoveIndex;
               }
             }
           }
 
           if (worstScore > bestScore) {
             bestScore = worstScore;
-            bestPiece =
-              selectedbpiece !== undefined && selectedbpiece !== null
-                ? availablePieces[selectedbpiece]
-                : piece;
+            bestPiece = pieceToGive;
           }
         }
 
@@ -363,29 +378,36 @@ export default function QuartoGame() {
       }
 
       if (aiDifficulty === "sssStar") {
-        return getBestMoveSSStar(board, availablePieces,null,gameLevel);
-      }else if (aiDifficulty === "negAlphaBeta") {
+        return getBestMoveSSStar(board, availablePieces, null, gameLevel);
+      } else if (aiDifficulty === "negAlphaBeta") {
         let bestPiece = availablePieces[0];
         let bestScore = -Infinity;
-        
+
         for (const piece of availablePieces) {
           let worstScore = Infinity;
-  
+
           for (let i = 0; i < board.length; i++) {
             if (board[i] === null) {
               const testBoard = [...board];
               testBoard[i] = piece;
-              const score = negAlphaBeta(testBoard, 3, availablePieces, -Infinity, Infinity, gameLevel);
+              const score = negAlphaBeta(
+                testBoard,
+                3,
+                availablePieces,
+                -Infinity,
+                Infinity,
+                gameLevel
+              );
               if (score < worstScore) worstScore = score;
             }
           }
-  
+
           if (worstScore > bestScore) {
             bestScore = worstScore;
             bestPiece = piece;
           }
         }
-        
+
         return bestPiece;
       }
     }
@@ -444,7 +466,7 @@ export default function QuartoGame() {
 
         // Otherwise, pick random
         return emptySpots[Math.floor(Math.random() * emptySpots.length)];
-        // ON GARDE LA MEME LOGIQUE QUE ALPHA BETA POUR L'INSTANT
+        // Logique de placement
       } else if (aiDifficulty === "minimax" || aiDifficulty === "negamax") {
         // Hard: Try to win, block opponent, or set up future wins
 
@@ -483,8 +505,8 @@ export default function QuartoGame() {
       // **********************NEGAMAX -- MINIMAX -- ALPHABETA APPROFONDISSEMENT ITERATIF
       else if (
         aiDifficulty === "appr_itera_negamax" ||
-        "appr_itera_minimax" ||
-        "appr_itera_alphaBeta"
+        aiDifficulty === "appr_itera_minimax" ||
+        aiDifficulty === "appr_itera_alphaBeta"
       ) {
         // Hard: Try to win, block opponent, or set up future wins
 
@@ -502,6 +524,7 @@ export default function QuartoGame() {
         console.log("selected pions: ", selectedbpiece);
 
         if (selectedbpiece !== undefined) return selectedbpiece;
+        console.log("DOIT PAS ETRE EXECUTEEEEEEEEE");
         //Next, look for strategic positions (center and corners first)
         const strategicSpots = [5, 6, 9, 10]; // Center spots
         const cornerSpots = [0, 3, 12, 15]; // Corner spots
@@ -524,26 +547,32 @@ export default function QuartoGame() {
         return emptySpots[Math.floor(Math.random() * emptySpots.length)];
       }
       if (aiDifficulty === "sssStar") {
-        // faire le meilleur placement de la piece 
-        return getBestMoveSSStar(board, pieces, selectedPiece, gameLevel)
-      } else if (aiDifficulty === "negAlphaBeta" ){
+        // faire le meilleur placement de la piece
+        return getBestMoveSSStar(board, pieces, selectedPiece, gameLevel);
+      } else if (aiDifficulty === "negAlphaBeta") {
         const availablePieces = pieces.filter((p) => !p.selected);
         let bestMove = emptySpots[0];
         let bestScore = -Infinity;
-  
+
         for (const spot of emptySpots) {
           const testBoard = [...board];
           testBoard[spot] = selectedPiece;
-          const score = negAlphaBeta(testBoard, 4, availablePieces,-Infinity, Infinity ,gameLevel);
+          const score = negAlphaBeta(
+            testBoard,
+            4,
+            availablePieces,
+            -Infinity,
+            Infinity,
+            gameLevel
+          );
           if (score > bestScore) {
             bestScore = score;
             bestMove = spot;
           }
         }
-  
+
         return bestMove;
       } // Dans getAiMove
-      
     }
   }, [aiDifficulty, board, pieces, selectedPiece]);
 
@@ -565,7 +594,7 @@ export default function QuartoGame() {
             }
           }
         },
-         aiDifficulty === "facile" ? 800 : aiDifficulty === "moyen" ? 1200 : 1500
+        aiDifficulty === "facile" ? 800 : aiDifficulty === "moyen" ? 1200 : 1500
       );
 
       return () => clearTimeout(aiTimer);
@@ -635,36 +664,34 @@ export default function QuartoGame() {
             transition={{ duration: 0.3 }}
             style={{ borderLeft: `4px solid ${primaryColor}` }}
           >
-          <AnimatePresence mode="wait">
-            <motion.h2
-              key={`${gameStatus}-${currentPlayer}`}
-              initial={{ opacity: 0, y: -5 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 5 }}
-              transition={{ duration: 0.2 }}
-              className="text-xl font-semibold mb-2 text-card-foreground"
-            >
-              {gameStatus === "playing" ? (
-                `Tour de ${
-                  gameMode === "ai" && currentPlayer === 2
-                    ? "l'IA"
-                    : gameMode === "ai" && currentPlayer === 1
-                    ? "Joueur"
-                    : `Joueur ${currentPlayer}`
-                }`
-              ) : gameStatus === "won" ? (
-                `${
-                  gameMode === "ai" && currentPlayer === 1
-                    ? "l'IA"
-                    : gameMode === "ai" && currentPlayer === 2
-                    ? "Joueur"
-                    : `Joueur ${currentPlayer === 1 ? 1 : 2}`
-                } a Gagné !`
-              ) : (
-                "Match Nul !"
-              )}
-            </motion.h2>
-          </AnimatePresence>
+            <AnimatePresence mode="wait">
+              <motion.h2
+                key={`${gameStatus}-${currentPlayer}`}
+                initial={{ opacity: 0, y: -5 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 5 }}
+                transition={{ duration: 0.2 }}
+                className="text-xl font-semibold mb-2 text-card-foreground"
+              >
+                {gameStatus === "playing"
+                  ? `Tour de ${
+                      gameMode === "ai" && currentPlayer === 2
+                        ? "l'IA"
+                        : gameMode === "ai" && currentPlayer === 1
+                        ? "Joueur"
+                        : `Joueur ${currentPlayer}`
+                    }`
+                  : gameStatus === "won"
+                  ? `${
+                      gameMode === "ai" && currentPlayer === 1
+                        ? "l'IA"
+                        : gameMode === "ai" && currentPlayer === 2
+                        ? "Joueur"
+                        : `Joueur ${currentPlayer === 1 ? 1 : 2}`
+                    } a Gagné !`
+                  : "Match Nul !"}
+              </motion.h2>
+            </AnimatePresence>
 
             <AnimatePresence mode="wait">
               {selectedPiece ? (
@@ -727,7 +754,13 @@ export default function QuartoGame() {
       {gameStatus !== "playing" && (
         <GameEndAnimation
           result={gameStatus}
-          winner={gameMode === "ai" && currentPlayer === 2 ? "IA" : gameMode === "ai" && currentPlayer === 1 ? "Joueur" : `Joueur ${currentPlayer}`}         
+          winner={
+            gameMode === "ai" && currentPlayer === 2
+              ? "IA"
+              : gameMode === "ai" && currentPlayer === 1
+              ? "Joueur"
+              : `Joueur ${currentPlayer}`
+          }
           primaryColor={primaryColor}
         />
       )}

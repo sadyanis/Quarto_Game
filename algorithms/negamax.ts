@@ -1,56 +1,47 @@
-import type { BoardState, Levels } from "@/components/quarto-game";
+import type { BoardState, GamePiece, Levels } from "@/components/quarto-game";
 import { checkWinner } from "@/lib/quarto-logic";
+import { evaluate } from "./negAlphaBeta";
 
 export function negamax(
   board: BoardState,
   depth: number,
-  joueur: number,
   gameLevel: Levels,
-  maxDepth: number
-): number {
-  if (depth > maxDepth) return 0;
-  let i = 0;
-  //Optimisation: si au moins quantre pieces n'ont pas ete deposee, ca sert a rien de verifier ca
-  board.forEach((cell) => {
-    if (cell !== null) i++;
-  });
-  if (i > 3) {
-    const result = checkWinner(board, gameLevel);
+  currentPiece: GamePiece,
+  availablePieces: GamePiece[],
+  color: number
+): { score: number } {
+  if (checkWinner(board, gameLevel)) return { score: -1000 * color };
+  if (depth === 0 || availablePieces.length === 0)
+    return { score: color * evaluate(board, gameLevel) };
 
-    if (result.hasWinner) {
-      // gagner tot
-      return joueur * (10 - depth);
-    }
-  }
+  let bestScore = -Infinity;
 
-  if (!board.includes(null)) {
-    return 0; // Match nul
-  }
-
-  let maxEval = -Infinity;
   for (let i = 0; i < board.length; i++) {
-    if (board[i] === null) {
-      board[i] = {
-        id: -1,
-        tall: false,
-        dark: false,
-        square: false,
-        solid: false,
-        selected: false,
-      }; // Simulation d'un coup
-      const evalScore = -negamax(
-        board,
-        depth + 1,
-        -joueur,
+    if (board[i] !== null) continue;
+
+    const newBoard = [...board];
+    newBoard[i] = currentPiece;
+
+    if (checkWinner(newBoard, gameLevel)) return { score: 1000 * color };
+
+    for (const nextPiece of availablePieces) {
+      const nextRemaining = availablePieces.filter((p) => p !== nextPiece);
+
+      const result = negamax(
+        newBoard,
+        depth - 1,
         gameLevel,
-        maxDepth
+        nextPiece,
+        nextRemaining,
+        -color
       );
-      board[i] = null; // Annulation du coup
-      maxEval = Math.max(maxEval, evalScore);
+
+      const score = -result.score;
+      bestScore = Math.max(bestScore, score);
     }
   }
-  //retorune tjrs max
-  return maxEval;
+
+  return { score: bestScore };
 }
 
 // APPROFONDISSMENT ITERATIF:
@@ -59,62 +50,59 @@ export function negamax(
 
 export function approfIteratifNegamax(
   board: BoardState,
-  joueur: number,
   maxDepth: number,
   gameLevel: Levels,
-  timeLimit: number // Limite de temps en millisecondes
-): { bpiece: number | null; score: number } {
-  let bpiece: number | null = null;
-  let score = -Infinity;
+  timeLimit: number,
+  currentPiece: GamePiece, // pièce reçue à placer
+  availablePieces: GamePiece[]
+): {
+  bestMoveIndex: number | null;
+  bestGivenPiece: GamePiece | null;
+  score: number;
+} {
+  let bestMoveIndex: number | null = null;
+  let bestGivenPiece: GamePiece | null = null;
+  let bestScore = -Infinity;
+
   const startTime = Date.now();
 
   for (let depth = 1; depth <= maxDepth; depth++) {
     if (Date.now() - startTime > timeLimit) break;
 
-    let currentbpiece: number | null = null;
-    let currentMaxEval = -Infinity;
-    let moves = [];
-    console.log("Board: ", board);
     for (let i = 0; i < board.length; i++) {
-      if (board.every((cell: any) => cell === null)) {
-        maxDepth = 3;
+      if (board[i] !== null) continue;
+
+      const newBoard = [...board];
+      newBoard[i] = currentPiece;
+
+      if (checkWinner(newBoard, gameLevel)) {
+        return { bestMoveIndex: i, bestGivenPiece: null, score: 1000 };
       }
 
-      if (Date.now() - startTime > timeLimit) break;
+      for (const givenPiece of availablePieces) {
+        const remaining = availablePieces.filter((p) => p !== givenPiece);
 
-      if (board[i] === null) {
-        board[i] = {
-          id: -1,
-          tall: false,
-          dark: false,
-          square: false,
-          solid: false,
-          selected: false,
-        }; // Simulation d'un coup
-        const evalScore = negamax(board, depth, -joueur, gameLevel, maxDepth);
-        moves.push({ index: i, valeur: evalScore });
-        board[i] = null; // Annulation du coup
+        if (Date.now() - startTime > timeLimit) break;
 
-        if (evalScore > currentMaxEval) {
-          currentMaxEval = evalScore;
-          currentbpiece = i; // Mise à jour du meilleur coup pour cette profondeur
+        const result = negamax(
+          newBoard,
+          depth - 1,
+          gameLevel,
+          givenPiece,
+          remaining,
+          -1 // on passe au joueur adverse
+        );
+
+        const evalScore = -result.score; // inversion du point de vue
+
+        if (evalScore > bestScore) {
+          bestScore = evalScore;
+          bestMoveIndex = i;
+          bestGivenPiece = givenPiece;
         }
       }
     }
-
-    moves.sort((a, b) => b.valeur - a.valeur); // trie les coups selon leurs valeur de max en min
-
-    //Utiliser le tableaux des meilleures coups
-    if (moves.length > 0) {
-      currentMaxEval = moves[0].valeur;
-      currentbpiece = moves[0].index;
-    }
-    // Mettre à jour le meilleur coup et le meilleur score
-    if (currentMaxEval > score) {
-      score = currentMaxEval;
-      bpiece = currentbpiece;
-    }
   }
-  console.log("YES PIECE TROUVEE !!", { bpiece, score });
-  return { bpiece, score };
+
+  return { bestMoveIndex, bestGivenPiece, score: bestScore };
 }
