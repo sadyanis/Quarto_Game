@@ -42,7 +42,7 @@ export default function QuartoGame() {
   );
 
   const [winningLine, setWinningLine] = useState<number[] | null>(null);
-  const [aiDifficulty, setAiDifficulty] = useState<string>("facile");
+  const [aiDifficulty, setAiDifficulty] = useState<string>("minimax");
   const { theme, setTheme } = useTheme();
   const { primaryColor, setPrimaryColor } = useColor();
   const [gameLevel, setGameLevel] = useState<Levels>("level1");

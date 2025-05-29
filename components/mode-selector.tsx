@@ -19,7 +19,6 @@ interface ModeSelectorProps {
   setGameMode: (mode: GameMode) => void;
   setGameLevel: (level: Levels) => void;
   resetGame: () => void;
-  aiDifficulty: string;
   setAiDifficulty: (difficulty: string) => void;
   primaryColor: string;
   setPrimaryColor: (color: string) => void;
@@ -112,15 +111,15 @@ export default function ModeSelector({
           exit={{ opacity: 0, height: 0 }}
           transition={{ duration: 0.3 }}
         >
+        
           <Select value={aiDifficulty} onValueChange={setAiDifficulty}>
             <SelectTrigger className="w-full sm:w-[180px]">
               <SelectValue placeholder="Difficulté" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="facile">Facile</SelectItem>
-              <SelectItem value="moyen">Moyen</SelectItem>
               <SelectItem value="minimax">Minimax</SelectItem>
               <SelectItem value="negamax">NegaMax</SelectItem>
+              <SelectItem value="alphaBeta"> alphaBeta</SelectItem>
               <SelectItem value="appr_itera_minimax">
                 MiniMax (Approfondissement iteratif)
               </SelectItem>
@@ -130,9 +129,8 @@ export default function ModeSelector({
               <SelectItem value="appr_itera_alphaBeta">
                 AlphaBeta (Approfondissement iteratif)
               </SelectItem>
-              <SelectItem value="alphaBeta">Difficile (alphaBeta)</SelectItem>
-              <SelectItem value="sssStar">Difficile (SSS*)</SelectItem>
-              <SelectItem value="negAlphaBeta">Difficile (negAlphaBeta)</SelectItem>
+              <SelectItem value="negAlphaBeta">negAlphaBeta</SelectItem>
+              <SelectItem value="sssStar"> SSS*</SelectItem>
             </SelectContent>
           </Select>
           {/* nouveau */}
