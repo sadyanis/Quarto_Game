@@ -130,11 +130,9 @@ export default function ModeSelector({
               {/* <SelectItem value="appr_itera_alphaBeta">
                 AlphaBeta (Approfondissement iteratif)
               </SelectItem> */}
-              <SelectItem value="alphaBeta">Difficile (alphaBeta)</SelectItem>
-              <SelectItem value="sssStar">Difficile (SSS*)</SelectItem>
-              <SelectItem value="negAlphaBeta">
-                Difficile (negAlphaBeta)
-              </SelectItem>
+              <SelectItem value="alphaBeta">alphaBeta</SelectItem> 
+              <SelectItem value="negAlphaBeta">negAlphaBeta</SelectItem>
+              <SelectItem value="sssStar">SSS*</SelectItem>
             </SelectContent>
           </Select>
           {/* nouveau */}
