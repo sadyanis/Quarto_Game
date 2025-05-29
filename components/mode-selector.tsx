@@ -19,6 +19,7 @@ interface ModeSelectorProps {
   setGameMode: (mode: GameMode) => void;
   setGameLevel: (level: Levels) => void;
   resetGame: () => void;
+  aiDifficulty: string;
   setAiDifficulty: (difficulty: string) => void;
   primaryColor: string;
   setPrimaryColor: (color: string) => void;
