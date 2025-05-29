@@ -688,9 +688,9 @@ export default function QuartoGame() {
                     }`
                   : gameStatus === "won"
                   ? `${
-                      gameMode === "ai" && currentPlayer === 1
+                      gameMode === "ai" && currentPlayer === 2
                         ? "l'IA"
-                        : gameMode === "ai" && currentPlayer === 2
+                        : gameMode === "ai" && currentPlayer === 1
                         ? "Joueur"
                         : `Joueur ${currentPlayer === 1 ? 1 : 2}`
                     } a Gagné !`
