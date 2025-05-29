@@ -3,7 +3,7 @@
 import { motion } from "framer-motion"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { ArrowRight, Users, GraduationCap, Code, Heart, Github, Mail, Calendar } from "lucide-react"
+import { ArrowRight, Users, Code, Mail, Github } from "lucide-react"
 
 export default function AboutPage() {
   const container = {
@@ -24,7 +24,7 @@ export default function AboutPage() {
 
   const teamMembers = [
     {
-      name: "Dib Lhadi",
+      name: "Dib El Hadi",
       role: "Développeur fullstack",
       email: "lhadi-dib@outlook.com",
       github: "github.com/lhadidib07",
@@ -51,13 +51,7 @@ export default function AboutPage() {
   
   ]
 
-  const technologies = [
-    "Next.js 15",
-    "React 18",
-    "TypeScript",
-    "Tailwind CSS",
-    "Algorithmes (MiniMax, Negamax, Alpha-Beta, SSS*)",
-  ]
+
 
   return (
     <main className="min-h-screen py-16">
@@ -71,7 +65,7 @@ export default function AboutPage() {
         >
           <h1 className="text-4xl font-bold mb-6">À Propos du Projet</h1>
           <p className="text-xl text-muted-foreground">
-            Développement d'un jeu Quarto qui offres la possibilités de jouer contre des algorithmes comme le MiniMax, Negamax, Alpha-Beta et SSS*.
+            Développement d&apos;un jeu Quarto qui offres la possibilités de jouer contre des algorithmes comme le MiniMax, Negamax, Alpha-Beta et SSS*.
             <br />
             ou en mode local avec un ami.
         
@@ -109,8 +103,6 @@ export default function AboutPage() {
                 </div>
 
                 <div className="space-y-3">
-                  <p className="text-sm text-muted-foreground text-center">{member.speciality}</p>
-
                   <div className="flex flex-col gap-2">
                     <a
                       href={`mailto:${member.email}`}
@@ -159,7 +151,7 @@ export default function AboutPage() {
                 </li>
                 <li className="flex items-start gap-2">
                   <div className="w-2 h-2 bg-primary rounded-full mt-2 flex-shrink-0" />
-                  Implémenter plusieurs algorithmes d'intelligence artificielle
+                  Implémenter plusieurs algorithmes d&apos;intelligence artificielle
                 </li>
                 <li className="flex items-start gap-2">
                   <div className="w-2 h-2 bg-primary rounded-full mt-2 flex-shrink-0" />
@@ -171,7 +163,7 @@ export default function AboutPage() {
                 </li>
                 <li className="flex items-start gap-2">
                   <div className="w-2 h-2 bg-primary rounded-full mt-2 flex-shrink-0" />
-                  Optimiser les performances et l'expérience utilisateur
+                  Optimiser les performances et l&apos;expérience utilisateur
                 </li>
               </ul>
             </div>
@@ -185,7 +177,7 @@ export default function AboutPage() {
                 </li>
                 <li className="flex items-start gap-2">
                   <div className="w-2 h-2 bg-secondary rounded-full mt-2 flex-shrink-0" />
-                  Mode contre l'IA avec plusieurs algorithmes
+                  Mode contre l&apos;IA avec plusieurs algorithmes
                 </li>
                 <li className="flex items-start gap-2">
                   <div className="w-2 h-2 bg-secondary rounded-full mt-2 flex-shrink-0" />4 niveaux de difficulté
