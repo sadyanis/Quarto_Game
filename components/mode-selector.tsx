@@ -50,7 +50,6 @@ export default function ModeSelector({
     setShowOptions(gameMode === "ai");
   }, [gameMode]);
 
-
   return (
     <div className="space-y-4 d-flex">
       <motion.div
@@ -99,7 +98,6 @@ export default function ModeSelector({
               </motion.div>
               <span className="hidden sm:inline">En ligne</span>
             </TabsTrigger>
-            
           </TabsList>
         </Tabs>
       </motion.div>
@@ -112,7 +110,6 @@ export default function ModeSelector({
           exit={{ opacity: 0, height: 0 }}
           transition={{ duration: 0.3 }}
         >
-        
           <Select value={aiDifficulty} onValueChange={setAiDifficulty}>
             <SelectTrigger className="w-full sm:w-[180px]">
               <SelectValue placeholder="Difficulté" />
@@ -127,26 +124,25 @@ export default function ModeSelector({
               <SelectItem value="appr_itera_negamax">
                 NegaMax (Approfondissement iteratif)
               </SelectItem>
-              <SelectItem value="appr_itera_alphaBeta">
+              {/* <SelectItem value="appr_itera_alphaBeta">
                 AlphaBeta (Approfondissement iteratif)
-              </SelectItem>
+              </SelectItem> */}
               <SelectItem value="negAlphaBeta">negAlphaBeta</SelectItem>
               <SelectItem value="sssStar"> SSS*</SelectItem>
             </SelectContent>
           </Select>
           {/* nouveau */}
           <Select value={gameLevel} onValueChange={handleLevelChange}>
-              <SelectTrigger className="w-full sm:w-[180px]">
-                <SelectValue placeholder="Niveaux de jeu" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="level1">Niveau 1</SelectItem>
-                <SelectItem value="level2">Niveau 2</SelectItem>
-                <SelectItem value="level3">Niveau 3</SelectItem>
-                <SelectItem value="level4">Niveau 4</SelectItem>
-              </SelectContent>
-            </Select>
-
+            <SelectTrigger className="w-full sm:w-[180px]">
+              <SelectValue placeholder="Niveaux de jeu" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="level1">Niveau 1</SelectItem>
+              <SelectItem value="level2">Niveau 2</SelectItem>
+              <SelectItem value="level3">Niveau 3</SelectItem>
+              <SelectItem value="level4">Niveau 4</SelectItem>
+            </SelectContent>
+          </Select>
         </motion.div>
       )}
     </div>
