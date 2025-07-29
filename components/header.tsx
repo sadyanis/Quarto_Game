@@ -42,6 +42,8 @@ export default function Header() {
     { name: "Accueil", path: "/" },
     { name: "Jouer", path: "/play" },
     { name: "Règles", path: "/rules" },
+    { name: "À propos", path: "/about" },
+
   ]
 
   return (

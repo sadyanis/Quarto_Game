@@ -16,7 +16,8 @@ import { minimax, approfIteratifMinimax } from "@/algorithms/minimax";
 import { negamax, approfIteratifNegamax } from "@/algorithms/negamax";
 import { getBestMoveSSStar } from "@/algorithms/sssStar";
 import { negAlphaBeta } from "@/algorithms/negAlphaBeta";
-import GameEndAnimation from "./GameEndAnimation";
+import GameEndAnimation from "./GameEndAnimation"
+
 
 export type GameMode = "ai" | "local" | "online";
 export type Levels = "level1" | "level2" | "level3" | "level4";
@@ -41,7 +42,7 @@ export default function QuartoGame() {
   );
 
   const [winningLine, setWinningLine] = useState<number[] | null>(null);
-  const [aiDifficulty, setAiDifficulty] = useState<string>("facile");
+  const [aiDifficulty, setAiDifficulty] = useState<string>("minimax");
   const { theme, setTheme } = useTheme();
   const { primaryColor, setPrimaryColor } = useColor();
   const [gameLevel, setGameLevel] = useState<Levels>("level1");
@@ -58,44 +59,59 @@ export default function QuartoGame() {
   };
 
   // Handle piece selection
-  const handleSelectPiece = useCallback((piece: GamePiece) => {
-    if (gameStatus !== "playing") return;
+  const handleSelectPiece = useCallback(
+    (piece: GamePiece) => {
+      if (gameStatus !== "playing") return;
 
-    // Update pieces to mark the selected one
-    const updatedPieces = pieces.map((p) =>
-      p.id === piece.id ? { ...p, selected: true } : { ...p, selected: false }
-    );
+      // Update pieces to mark the selected one
+      const updatedPieces = pieces.map((p) =>
+        p.id === piece.id ? { ...p, selected: true } : { ...p, selected: false }
+      );
 
-    setPieces(updatedPieces);
-    setSelectedPiece(piece);
-    // switch player
-    setCurrentPlayer(currentPlayer === 1 ? 2 : 1);
-    // si le gameMode est ai et que le joueur courant est 2
-  }, [gameStatus, pieces, currentPlayer]);
+      setPieces(updatedPieces);
+      setSelectedPiece(piece);
+      // switch player
+      setCurrentPlayer(currentPlayer === 1 ? 2 : 1);
+      // si le gameMode est ai et que le joueur courant est 2
+    },
+    [gameStatus, pieces, currentPlayer]
+  );
 
- const handlePlacePiece = useCallback((index: number) => {
-    setBoard(prevBoard => {
-      if (!selectedPiece || prevBoard[index] !== null || gameStatus !== "playing") return prevBoard;
+  const handlePlacePiece = useCallback(
+    (index: number) => {
+      setBoard((prevBoard) => {
+        if (
+          !selectedPiece ||
+          prevBoard[index] !== null ||
+          gameStatus !== "playing"
+        )
+          return prevBoard;
 
-      const newBoard = [...prevBoard];
-      newBoard[index] = selectedPiece;
+        const newBoard = [...prevBoard];
+        newBoard[index] = selectedPiece;
 
-      const result = checkWinner(newBoard, gameLevel);
-      if (result.hasWinner) {
-        setGameStatus("won");
-        setWinningAttribute(result.attribute ? result.attribute : "Aucun attribut commun");
-        setWinningLine(result.line);
-      } else if (!newBoard.includes(null)) {
-        setGameStatus("draw");
-      }
+        const result = checkWinner(newBoard, gameLevel);
+        if (result.hasWinner) {
+          setGameStatus("won");
+          setWinningAttribute(
+            result.attribute ? result.attribute : "Aucun attribut commun"
+          );
+          setWinningLine(result.line);
+        } else if (!newBoard.includes(null)) {
+          setGameStatus("draw");
+        }
 
-      // Remove the placed piece from available pieces
-      setPieces(prevPieces => prevPieces.filter((p) => p.id !== selectedPiece.id));
-      setSelectedPiece(null);
+        // Remove the placed piece from available pieces
+        setPieces((prevPieces) =>
+          prevPieces.filter((p) => p.id !== selectedPiece.id)
+        );
+        setSelectedPiece(null);
 
-      return newBoard;
-    });
-  }, [selectedPiece, gameStatus, gameLevel]);
+        return newBoard;
+      });
+    },
+    [selectedPiece, gameStatus, gameLevel]
+  );
 
   // AI strategies based on difficulty
   const getAiMove = useCallback(() => {
@@ -655,34 +671,36 @@ export default function QuartoGame() {
             transition={{ duration: 0.3 }}
             style={{ borderLeft: `4px solid ${primaryColor}` }}
           >
-            <AnimatePresence mode="wait">
-              <motion.h2
-                key={`${gameStatus}-${currentPlayer}`}
-                initial={{ opacity: 0, y: -5 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 5 }}
-                transition={{ duration: 0.2 }}
-                className="text-xl font-semibold mb-2 text-card-foreground"
-              >
-                {gameStatus === "playing"
-                  ? `Tour de ${
-                      gameMode === "ai" && currentPlayer === 2
-                        ? "l'IA"
-                        : gameMode === "ai" && currentPlayer === 1
-                        ? "Joueur"
-                        : `Joueur ${currentPlayer}`
-                    }`
-                  : gameStatus === "won"
-                  ? `${
-                      gameMode === "ai" && currentPlayer === 1
-                        ? "l'IA"
-                        : gameMode === "ai" && currentPlayer === 2
-                        ? "Joueur"
-                        : `Joueur ${currentPlayer === 1 ? 1 : 2}`
-                    } a Gagné !`
-                  : "Match Nul !"}
-              </motion.h2>
-            </AnimatePresence>
+          <AnimatePresence mode="wait">
+            <motion.h2
+              key={`${gameStatus}-${currentPlayer}`}
+              initial={{ opacity: 0, y: -5 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 5 }}
+              transition={{ duration: 0.2 }}
+              className="text-xl font-semibold mb-2 text-card-foreground"
+            >
+              {gameStatus === "playing" ? (
+                `Tour de ${
+                  gameMode === "ai" && currentPlayer === 2
+                    ? "l'IA"
+                    : gameMode === "ai" && currentPlayer === 1
+                    ? "Joueur"
+                    : `Joueur ${currentPlayer}`
+                }`
+              ) : gameStatus === "won" ? (
+                `${
+                  gameMode === "ai" && currentPlayer === 1
+                    ? "l'IA"
+                    : gameMode === "ai" && currentPlayer === 2
+                    ? "Joueur"
+                    : `Joueur ${currentPlayer === 1 ? 1 : 2}`
+                } a Gagné !`
+              ) : (
+                "Match Nul !"
+              )}
+            </motion.h2>
+          </AnimatePresence>
 
             <AnimatePresence mode="wait">
               {selectedPiece ? (

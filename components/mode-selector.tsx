@@ -98,6 +98,7 @@ export default function ModeSelector({
               </motion.div>
               <span className="hidden sm:inline">En ligne</span>
             </TabsTrigger>
+            
           </TabsList>
         </Tabs>
       </motion.div>
@@ -115,10 +116,9 @@ export default function ModeSelector({
               <SelectValue placeholder="Difficulté" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="facile">Facile</SelectItem>
-              <SelectItem value="moyen">Moyen</SelectItem>
               <SelectItem value="minimax">Minimax</SelectItem>
               <SelectItem value="negamax">NegaMax</SelectItem>
+              <SelectItem value="alphaBeta"> alphaBeta</SelectItem>
               <SelectItem value="appr_itera_minimax">
                 MiniMax (Approfondissement iteratif)
               </SelectItem>
@@ -127,10 +127,10 @@ export default function ModeSelector({
               </SelectItem>
               {/* <SelectItem value="appr_itera_alphaBeta">
                 AlphaBeta (Approfondissement iteratif)
-              </SelectItem> */}
-              <SelectItem value="alphaBeta">alphaBeta</SelectItem> 
-              <SelectItem value="negAlphaBeta">negAlphaBeta</SelectItem>
-              <SelectItem value="sssStar">SSS*</SelectItem>
+              </SelectItem>
+              <SelectItem value="alphaBeta">Difficile (alphaBeta)</SelectItem>
+              <SelectItem value="sssStar">Difficile (SSS*)</SelectItem>
+              <SelectItem value="negAlphaBeta">Difficile (negAlphaBeta)</SelectItem>
             </SelectContent>
           </Select>
           {/* nouveau */}
